@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Concerns;
 
-use App\Enums\Role;
 use App\Models\Restaurant;
 use Illuminate\Http\Request;
 
@@ -24,13 +23,7 @@ trait ResolvesRestaurant
      */
     protected function currentRestaurant(Request $request): Restaurant
     {
-        $user = $request->user();
-
-        $restaurant = $user->restaurants()->first();
-
-        if ($restaurant === null && $user->hasRole(Role::SuperAdmin->value)) {
-            $restaurant = Restaurant::query()->orderBy('id')->first();
-        }
+        $restaurant = $request->user()->currentRestaurant();
 
         abort_if(
             $restaurant === null,

@@ -25,6 +25,11 @@ class EnsureSubscribed
 
     public function handle(Request $request, Closure $next): Response
     {
+        // Billing switched off: the platform is free, nobody is locked out.
+        if (! config('billing.enabled')) {
+            return $next($request);
+        }
+
         $user = $request->user();
 
         // Platform staff are not tenants and never pay.

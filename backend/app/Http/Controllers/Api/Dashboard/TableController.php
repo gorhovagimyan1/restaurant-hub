@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Dashboard;
 
 use App\Enums\OrderStatus;
 use App\Enums\TableStatus;
+use App\Events\RestaurantActivity;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Concerns\ResolvesRestaurant;
 use App\Http\Controllers\Controller;
@@ -95,6 +96,9 @@ class TableController extends Controller
 
         $table->update(['waiter_called_at' => null]);
 
+        // Clear the alert on every other screen too.
+        RestaurantActivity::notify($restaurant->id, RestaurantActivity::SERVICE_CALLS);
+
         return ApiResponse::success(null, 'Call acknowledged.');
     }
 
@@ -130,6 +134,8 @@ class TableController extends Controller
                 'waiter_called_at' => null,
             ]);
         });
+
+        RestaurantActivity::notify($restaurant->id);
 
         return ApiResponse::success(null, 'Table settled and freed.');
     }

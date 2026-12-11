@@ -21,6 +21,15 @@ done
 # Railway's pre-deploy hook.
 php artisan migrate --force
 
+# Realtime: Reverb listens on localhost only and Caddy proxies /app to it, so
+# browsers reach it on the app's own domain and port. Laravel publishes to it
+# over localhost too; default those settings so Railway only needs
+# BROADCAST_CONNECTION=reverb plus REVERB_APP_ID / _KEY / _SECRET.
+export REVERB_SERVER_PORT="${REVERB_SERVER_PORT:-8081}"
+export REVERB_HOST="${REVERB_HOST:-127.0.0.1}"
+export REVERB_PORT="${REVERB_PORT:-$REVERB_SERVER_PORT}"
+export REVERB_SCHEME="${REVERB_SCHEME:-http}"
+
 php artisan optimize
 
 # Background workers: queued notifications and the scheduler
@@ -35,5 +44,8 @@ keep_running() {
 }
 keep_running php artisan queue:work --sleep=3 --tries=3 --max-time=3600 &
 keep_running php artisan schedule:work &
+if [ "$BROADCAST_CONNECTION" = "reverb" ]; then
+  keep_running php artisan reverb:start --host=127.0.0.1 --port="$REVERB_SERVER_PORT" &
+fi
 
 exec frankenphp run --config /etc/frankenphp/Caddyfile

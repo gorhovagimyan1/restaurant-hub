@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\Api\Public;
 
+use App\Enums\OrderItemStatus;
 use App\Enums\OrderStatus;
+use App\Enums\PrepStation;
 use App\Enums\TableStatus;
+use App\Events\RestaurantActivity;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Concerns\ResolvesDiningSession;
 use App\Http\Controllers\Controller;
@@ -48,6 +51,7 @@ class OrderController extends Controller
         $products = Product::query()
             ->where('restaurant_id', $restaurant->id)
             ->whereIn('id', $requested->pluck('product_id'))
+            ->with('category')
             ->get()
             ->keyBy('id');
 
@@ -59,6 +63,7 @@ class OrderController extends Controller
 
             $quantity = (int) $item['quantity'];
             $unitPrice = (float) $product->price;
+            $station = $product->effectivePrepStation();
 
             return [
                 'product_id' => $product->id,
@@ -67,6 +72,13 @@ class OrderController extends Controller
                 'unit_price' => $unitPrice,
                 'total_price' => round($unitPrice * $quantity, 2),
                 'notes' => $item['notes'] ?? null,
+                'prep_station' => $station,
+                // Nothing to prepare (a bottle of water): ready for the waiter
+                // straight away. The order's own status is left alone, so a
+                // restaurant that accepts orders by hand still does.
+                'status' => $station === PrepStation::Ready
+                    ? OrderItemStatus::Ready
+                    : OrderItemStatus::Pending,
             ];
         });
 
@@ -110,6 +122,9 @@ class OrderController extends Controller
 
             return $order;
         });
+
+        // The kitchen and the orders board see it now, not on their next poll.
+        RestaurantActivity::notify($restaurant->id);
 
         // After commit, so a mail hiccup can never cost the guest their order.
         try {

@@ -2,14 +2,22 @@ import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { fetchOrders, updateOrderStatus, updateOrderItemStatus } from '@/services/orders'
 import { settleTable, fetchServiceCalls, acknowledgeCall } from '@/services/tables'
+import { subscribeToBoard } from '@/services/realtime'
 import i18n from '@/i18n'
 import { isKitchen, isOpen } from '@/utils/orderStatus'
 
+// Without a live socket the boards poll briskly; with one, changes arrive as
+// they happen and the slow poll is only a safety net for a missed message.
 const POLL_INTERVAL = 4000
+const SAFETY_POLL_INTERVAL = 30000
+
+// Collapse a burst of socket nudges (a whole order marked ready) into one fetch.
+const PUSH_DEBOUNCE = 150
 
 /**
- * Live orders for the staff dashboard. Polls the backend every few seconds and
- * flags newly-arrived orders so the board can highlight / chime them.
+ * Live orders for the staff dashboard. Updates the moment the backend pushes a
+ * change over the WebSocket (falling back to polling when it can't), and flags
+ * newly-arrived orders so the board can highlight / chime them.
  */
 export const useOrdersStore = defineStore('orders', () => {
   const orders = ref([])
@@ -26,6 +34,10 @@ export const useOrdersStore = defineStore('orders', () => {
   const hasFreshCall = ref(false) // a new waiter call arrived on the latest poll
 
   let timer = null
+  const live = ref(false) // the WebSocket is connected and pushing changes
+  let unsubscribe = null
+  let session = 0 // bumps on every start/stop, so a late subscribe can tell it's stale
+  let pushTimer = null
 
   // Orders still needing kitchen action (shown as cards).
   const kitchen = computed(() => orders.value.filter((order) => isKitchen(order.status)))
@@ -108,8 +120,8 @@ export const useOrdersStore = defineStore('orders', () => {
     freshIds.value = new Set()
   }
 
-  async function advance(order, status) {
-    const updated = await updateOrderStatus(order.id, status)
+  async function advance(order, status, board = null) {
+    const updated = await updateOrderStatus(order.id, status, board)
     const index = orders.value.findIndex((o) => o.id === order.id)
     if (index !== -1) orders.value.splice(index, 1, updated)
     return updated
@@ -134,17 +146,55 @@ export const useOrdersStore = defineStore('orders', () => {
     await refresh({ silent: true })
   }
 
-  function start() {
+  function schedule(interval) {
+    if (timer) clearInterval(timer)
+    timer = setInterval(() => refresh({ silent: true }), interval)
+  }
+
+  function onPush() {
+    clearTimeout(pushTimer)
+    pushTimer = setTimeout(() => refresh({ silent: true }), PUSH_DEBOUNCE)
+  }
+
+  function onSocketStatus(connected) {
+    const reconnected = connected && !live.value
+    live.value = connected
+    schedule(connected ? SAFETY_POLL_INTERVAL : POLL_INTERVAL)
+    // Anything that happened while the socket was down was never pushed.
+    if (reconnected && lastUpdated.value) refresh({ silent: true })
+  }
+
+  async function start() {
     stop()
+    const current = session
     refresh()
-    timer = setInterval(() => refresh({ silent: true }), POLL_INTERVAL)
+    schedule(POLL_INTERVAL)
+
+    // Ignore callbacks from a subscription a later stop()/start() replaced.
+    const ifCurrent = (fn) => (arg) => current === session && fn(arg)
+
+    try {
+      const off = await subscribeToBoard({
+        onActivity: ifCurrent(onPush),
+        onStatus: ifCurrent(onSocketStatus),
+      })
+      if (current !== session) off?.() // stopped while we were connecting
+      else unsubscribe = off
+    } catch {
+      // Realtime unavailable: the fast poll above carries on.
+    }
   }
 
   function stop() {
+    session++
     if (timer) {
       clearInterval(timer)
       timer = null
     }
+    clearTimeout(pushTimer)
+    unsubscribe?.()
+    unsubscribe = null
+    live.value = false
   }
 
   // Dish names come in the current language; don't wait for the next poll.
@@ -160,6 +210,7 @@ export const useOrdersStore = defineStore('orders', () => {
     loading,
     error,
     lastUpdated,
+    live,
     freshIds,
     serviceCalls,
     hasFreshCall,

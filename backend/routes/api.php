@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\Dashboard\OrderItemController;
 use App\Http\Controllers\Api\Dashboard\OverviewController;
 use App\Http\Controllers\Api\Dashboard\ProductController;
 use App\Http\Controllers\Api\Dashboard\ProductImageController;
+use App\Http\Controllers\Api\Dashboard\RealtimeController;
 use App\Http\Controllers\Api\Dashboard\RestaurantImageController;
 use App\Http\Controllers\Api\Dashboard\ReviewController;
 use App\Http\Controllers\Api\Dashboard\SandboxPaymentController;
@@ -68,7 +69,7 @@ Route::prefix('public')->group(function () {
  * Payment provider callbacks. No auth: the caller is Stripe, not a user — the
  * request is trusted by verifying its signature instead.
  */
-Route::post('webhooks/stripe', [StripeWebhookController::class, 'handle']);
+Route::post('webhooks/stripe', [StripeWebhookController::class, 'handle'])->middleware('billing');
 
 Route::prefix('auth')->group(function () {
     Route::post('register', [AuthController::class, 'register']);
@@ -101,7 +102,7 @@ Route::prefix('dashboard')->middleware('auth:sanctum')->group(function () {
      * It is gated on billing.manage instead: money is the owner's business,
      * not something a waiter on shift should be able to cancel or commit to.
      */
-    Route::middleware('can:billing.manage')->group(function () {
+    Route::middleware(['billing', 'can:billing.manage'])->group(function () {
         Route::get('subscription', [SubscriptionController::class, 'show']);
         Route::post('subscription/checkout', [SubscriptionController::class, 'checkout']);
         Route::post('subscription/cancel', [SubscriptionController::class, 'cancel']);
@@ -197,6 +198,8 @@ Route::prefix('dashboard')->middleware(['auth:sanctum', 'subscribed'])->group(fu
         Route::get('service-calls', [TableController::class, 'serviceCalls']);
         // Desserts etc. that are running low or out (in-app stock banner).
         Route::get('stock-alerts', [ProductController::class, 'stockAlerts']);
+        // How the boards connect to the WebSocket server for instant updates.
+        Route::get('realtime', [RealtimeController::class, 'show']);
     });
 
     Route::middleware('can:orders.update-status')->group(function () {
@@ -248,6 +251,8 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'super-admin'])->group(funct
     Route::delete('category-presets/{categoryPreset}', [AdminCategoryPresetController::class, 'destroy']);
 
     // Billing: confirm payments that arrived out of band.
-    Route::get('subscription-payments', [SubscriptionAdminController::class, 'pending']);
-    Route::post('subscription-payments/{payment}/confirm', [SubscriptionAdminController::class, 'confirm']);
+    Route::middleware('billing')->group(function () {
+        Route::get('subscription-payments', [SubscriptionAdminController::class, 'pending']);
+        Route::post('subscription-payments/{payment}/confirm', [SubscriptionAdminController::class, 'confirm']);
+    });
 });

@@ -53,6 +53,7 @@ cp .env.example .env && php artisan key:generate
 php artisan migrate --seed
 php artisan storage:link          # serves uploaded logos, covers & dish photos
 php artisan serve
+php artisan reverb:start          # (third terminal) live updates for the boards
 
 # Frontend (in a second terminal) — app on http://localhost:5173,
 # proxying /api to :8000
@@ -60,6 +61,12 @@ cd frontend
 npm install
 npm run dev
 ```
+
+The kitchen, bar and orders boards update instantly over a WebSocket
+(Laravel Reverb): every new order, status change and waiter call is pushed to
+the restaurant's staff screens. If Reverb isn't running, or
+`BROADCAST_CONNECTION` isn't `reverb`, the boards fall back to polling every
+few seconds.
 
 Seeding creates two demo restaurants with menus, tables and staff. Every demo
 account uses the password `password` — for example `owner@thegoldenfork.test`

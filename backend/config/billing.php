@@ -4,6 +4,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Billing on/off
+    |--------------------------------------------------------------------------
+    |
+    | Off and the platform is free: no trial countdown, no plans or checkout,
+    | no payment screens for owners or super-admins, and the billing endpoints
+    | answer 404. Restaurants keep full dashboard access whatever their
+    | subscription record says. Trials are still recorded on sign-up, so
+    | switching billing back on later starts from sensible data.
+    |
+    */
+
+    'enabled' => (bool) env('BILLING_ENABLED', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Payment gateway
     |--------------------------------------------------------------------------
     |

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\Permission;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -24,7 +25,18 @@ class UserResource extends JsonResource
             'phone' => $this->phone,
             'is_active' => $this->is_active,
             'roles' => $this->whenLoaded('roles', fn () => $this->getRoleNames()),
-            'permissions' => $this->whenLoaded('roles', fn () => $this->getAllPermissions()->pluck('name')),
+            // With billing off there is nothing to manage, so the screens
+            // gated on billing.manage (plans, trial banner) stay hidden.
+            'permissions' => $this->whenLoaded('roles', fn () => $this->getAllPermissions()
+                ->pluck('name')
+                ->when(! config('billing.enabled'), fn ($names) => $names->reject(
+                    fn (string $name) => $name === Permission::ManageBilling->value,
+                ))
+                ->values()),
+            // Platform-wide switches the SPA needs (e.g. hide Admin → Payments).
+            'features' => [
+                'billing' => (bool) config('billing.enabled'),
+            ],
             'created_at' => $this->created_at,
         ];
     }

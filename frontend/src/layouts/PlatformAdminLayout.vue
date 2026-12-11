@@ -35,7 +35,9 @@ const nav = computed(() => [
   { name: 'admin-overview', label: t('shell.nav.overview'), icon: LayoutDashboard, exact: true },
   { name: 'admin-restaurants', label: t('shell.admin.restaurants'), icon: Store },
   { name: 'admin-users', label: t('shell.admin.users'), icon: Users },
-  { name: 'admin-payments', label: t('shell.admin.payments'), icon: CreditCard },
+  ...(auth.billingEnabled
+    ? [{ name: 'admin-payments', label: t('shell.admin.payments'), icon: CreditCard }]
+    : []),
   { name: 'admin-roles', label: t('shell.admin.roles'), icon: KeyRound },
   { name: 'admin-categories', label: t('catalog.nav'), icon: LayoutList },
 ])
@@ -59,11 +61,14 @@ onMounted(async () => {
       return
     }
   }
-  billing.refreshPendingCount()
+  if (auth.billingEnabled) billing.refreshPendingCount()
 })
 
 // Keep the badge honest after an admin confirms something on the queue screen.
-watch(() => route.fullPath, () => billing.refreshPendingCount())
+watch(
+  () => route.fullPath,
+  () => auth.billingEnabled && billing.refreshPendingCount(),
+)
 
 async function logout() {
   await auth.logout()
