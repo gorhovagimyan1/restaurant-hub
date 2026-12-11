@@ -4,12 +4,22 @@ import { fetchOrders, updateOrderStatus, updateOrderItemStatus } from '@/service
 import { settleTable, fetchServiceCalls, acknowledgeCall } from '@/services/tables'
 import { subscribeToBoard } from '@/services/realtime'
 import i18n from '@/i18n'
-import { isKitchen, isOpen } from '@/utils/orderStatus'
+import { isKitchen, isOpen, onBoard } from '@/utils/orderStatus'
 
 // Without a live socket the boards poll briskly; with one, changes arrive as
 // they happen and the slow poll is only a safety net for a missed message.
 const POLL_INTERVAL = 4000
 const SAFETY_POLL_INTERVAL = 30000
+
+// Whole-order actions move items forward like the server's cascade does:
+// target status ← the item statuses it overtakes.
+const CASCADE = {
+  preparing: ['pending'],
+  ready: ['pending', 'preparing'],
+  served: ['pending', 'preparing', 'ready'],
+  cancelled: ['pending', 'preparing', 'ready', 'served'],
+}
+const ITEM_TARGET = { preparing: 'preparing', ready: 'ready', served: 'served', cancelled: 'cancelled' }
 
 // Collapse a burst of socket nudges (a whole order marked ready) into one fetch.
 const PUSH_DEBOUNCE = 150
@@ -34,6 +44,15 @@ export const useOrdersStore = defineStore('orders', () => {
   const hasFreshCall = ref(false) // a new waiter call arrived on the latest poll
 
   let timer = null
+  const actionError = ref(null) // a tapped change the server rejected
+  let actionErrorTimer = null
+
+  // Changes tapped on this screen but not yet confirmed by the server, as
+  // functions that re-apply them — so a refresh that lands mid-request
+  // doesn't flash the card back to its old state.
+  const pendingEdits = new Map() // orderId -> [edit]
+  let editSeq = 0
+
   const live = ref(false) // the WebSocket is connected and pushing changes
   let unsubscribe = null
   let session = 0 // bumps on every start/stop, so a late subscribe can tell it's stale
@@ -85,7 +104,7 @@ export const useOrdersStore = defineStore('orders', () => {
       }
       // Only treat as "fresh" (chime) after the initial load has populated ids.
       freshIds.value = lastUpdated.value ? incomingFresh : new Set()
-      orders.value = data
+      orders.value = data.map(withPendingEdits)
 
       // Service calls (waiter/bill) polled alongside orders.
       const calls = await fetchServiceCalls().catch(() => null)
@@ -120,19 +139,74 @@ export const useOrdersStore = defineStore('orders', () => {
     freshIds.value = new Set()
   }
 
-  async function advance(order, status, board = null) {
-    const updated = await updateOrderStatus(order.id, status, board)
-    const index = orders.value.findIndex((o) => o.id === order.id)
-    if (index !== -1) orders.value.splice(index, 1, updated)
-    return updated
+  function withPendingEdits(order) {
+    const edits = pendingEdits.get(order.id)
+    return edits ? edits.reduce((o, e) => e.apply(o), order) : order
+  }
+
+  function replaceOrder(updated) {
+    const index = orders.value.findIndex((o) => o.id === updated.id)
+    if (index !== -1) orders.value.splice(index, 1, withPendingEdits(updated))
+  }
+
+  /**
+   * Show a tapped change at once, then confirm it with the server. The card
+   * never waits on the network; if the server says no, it snaps back and the
+   * board shows why. Other screens hear about it over the WebSocket.
+   */
+  async function optimistic(orderId, apply, request) {
+    const edit = { id: ++editSeq, apply }
+    pendingEdits.set(orderId, [...(pendingEdits.get(orderId) || []), edit])
+    const current = orders.value.find((o) => o.id === orderId)
+    if (current) replaceOrder(current)
+
+    const settle = () => {
+      const rest = (pendingEdits.get(orderId) || []).filter((e) => e.id !== edit.id)
+      if (rest.length) pendingEdits.set(orderId, rest)
+      else pendingEdits.delete(orderId)
+    }
+
+    try {
+      const updated = await request()
+      settle()
+      replaceOrder(updated)
+      return updated
+    } catch (err) {
+      settle()
+      showActionError(err)
+      refresh({ silent: true }) // back to the server's truth
+      throw err
+    }
+  }
+
+  function showActionError(err) {
+    actionError.value = err?.response?.data?.message || i18n.global.t('orders.updateFailed')
+    clearTimeout(actionErrorTimer)
+    actionErrorTimer = setTimeout(() => (actionError.value = null), 5000)
+  }
+
+  function advance(order, status, board = null) {
+    const from = CASCADE[status] || []
+    const target = ITEM_TARGET[status]
+    const apply = (o) => ({
+      ...o,
+      // A board action only moves that board's items; the server then
+      // derives the order status from them, so leave it to the response.
+      status: board ? o.status : status,
+      items: o.items.map((i) =>
+        target && from.includes(i.status) && (!board || onBoard(i, board)) ? { ...i, status: target } : i,
+      ),
+    })
+    return optimistic(order.id, apply, () => updateOrderStatus(order.id, status, board))
   }
 
   // Advance a single item; the API returns the refreshed parent order.
-  async function advanceItem(order, item, status) {
-    const updated = await updateOrderItemStatus(item.id, status)
-    const index = orders.value.findIndex((o) => o.id === order.id)
-    if (index !== -1) orders.value.splice(index, 1, updated)
-    return updated
+  function advanceItem(order, item, status) {
+    const apply = (o) => ({
+      ...o,
+      items: o.items.map((i) => (i.id === item.id ? { ...i, status } : i)),
+    })
+    return optimistic(order.id, apply, () => updateOrderItemStatus(item.id, status))
   }
 
   async function settle(tableId) {
@@ -211,6 +285,7 @@ export const useOrdersStore = defineStore('orders', () => {
     error,
     lastUpdated,
     live,
+    actionError,
     freshIds,
     serviceCalls,
     hasFreshCall,

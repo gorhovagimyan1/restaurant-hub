@@ -17,7 +17,7 @@ const props = defineProps({
 
 const { t } = useI18n()
 const store = useOrdersStore()
-const { kitchen, loading, error, freshIds, lastUpdated } = storeToRefs(store)
+const { kitchen, loading, error, actionError, freshIds, lastUpdated } = storeToRefs(store)
 
 const soundOn = ref(true)
 
@@ -143,6 +143,7 @@ onBeforeUnmount(() => store.stop())
     </div>
 
     <p v-if="error" class="mb-4 rounded-xl bg-red-500/20 px-4 py-3 text-sm text-red-300">{{ error }}</p>
+    <p v-if="actionError" class="mb-4 rounded-xl bg-red-500/20 px-4 py-3 text-sm text-red-300" role="alert">{{ actionError }}</p>
 
     <!-- Waiter / bill calls -->
     <ServiceCallsBanner dark />
