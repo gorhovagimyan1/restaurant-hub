@@ -30,6 +30,11 @@ export default defineConfig({
         target: 'http://localhost:8000',
         changeOrigin: true,
       },
+      // Live-board WebSocket → Reverb (`php artisan reverb:start`).
+      '^/app/': {
+        target: 'ws://localhost:8080',
+        ws: true,
+      },
     },
   },
 })

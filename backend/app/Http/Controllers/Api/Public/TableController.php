@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Public;
 
 use App\Enums\DiningSessionStatus;
 use App\Enums\OrderStatus;
+use App\Events\RestaurantActivity;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Concerns\ResolvesDiningSession;
 use App\Http\Controllers\Controller;
@@ -167,6 +168,7 @@ class TableController extends Controller
 
         if ($table->bill_requested_at === null) {
             $table->update(['bill_requested_at' => now()]);
+            RestaurantActivity::notify($table->restaurant_id, RestaurantActivity::SERVICE_CALLS);
         }
 
         return ApiResponse::success(null, 'A staff member will bring your bill shortly.');
@@ -190,6 +192,7 @@ class TableController extends Controller
 
         if ($table->waiter_called_at === null) {
             $table->update(['waiter_called_at' => now()]);
+            RestaurantActivity::notify($table->restaurant_id, RestaurantActivity::SERVICE_CALLS);
         }
 
         return ApiResponse::success(null, 'A waiter is on the way.');

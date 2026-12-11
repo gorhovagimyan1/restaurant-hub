@@ -35,7 +35,8 @@ async function submit() {
     // Straight to pricing rather than the dashboard: a new owner should see
     // what the product costs up front. They can still take the trial from
     // there, so this informs rather than blocks.
-    router.push({ name: 'checkout', query: { welcome: '1' } })
+    // With billing switched off there is no pricing to show.
+    router.push(auth.billingEnabled ? { name: 'checkout', query: { welcome: '1' } } : auth.homeRoute)
   } catch (err) {
     errors.value = err?.response?.data?.errors || {}
     if (!Object.keys(errors.value).length) {

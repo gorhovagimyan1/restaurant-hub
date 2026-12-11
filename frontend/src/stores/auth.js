@@ -20,6 +20,10 @@ export const useAuthStore = defineStore('auth', () => {
     return permissions.value.includes(permission)
   }
 
+  // Billing can be switched off per deployment (BILLING_ENABLED): then there
+  // are no plans, checkout or payment screens anywhere.
+  const billingEnabled = computed(() => user.value?.features?.billing !== false)
+
   // Platform super-admins are routed to the cross-tenant admin area.
   const isSuperAdmin = computed(() => roles.value.includes('super-admin'))
 
@@ -90,6 +94,8 @@ export const useAuthStore = defineStore('auth', () => {
     setToken(null)
     user.value = null
     useDashboardStore().reset()
+    // Lazy: the socket client only ships with the staff boards.
+    import('@/services/realtime').then((m) => m.disconnectRealtime())
   }
 
   // Request a password reset email. Returns the API's (deliberately vague)
@@ -134,6 +140,7 @@ export const useAuthStore = defineStore('auth', () => {
     register,
     fetchMe,
     logout,
+    billingEnabled,
     forgotPassword,
     resetPassword,
     updateProfile,

@@ -224,6 +224,8 @@ const router = createRouter({
   },
 })
 
+const BILLING_ROUTES = ['checkout', 'sandbox-pay', 'admin-payments']
+
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
   const hasToken = !!localStorage.getItem(TOKEN_KEY)
@@ -249,6 +251,18 @@ router.beforeEach(async (to) => {
     if (!auth.isSuperAdmin) {
       return auth.homeRoute
     }
+  }
+
+  // Plans, checkout and payment screens don't exist while billing is off.
+  if (BILLING_ROUTES.includes(to.name) && hasToken) {
+    if (!auth.user) {
+      try {
+        await auth.fetchMe()
+      } catch {
+        return { name: 'login', query: { redirect: to.fullPath } }
+      }
+    }
+    if (!auth.billingEnabled) return auth.homeRoute
   }
 
   // The customer menu portal normally only opens for a table whose QR was

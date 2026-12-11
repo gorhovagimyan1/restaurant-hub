@@ -20,6 +20,13 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    // WebSocket channel auth at POST /api/broadcasting/auth: under /api so it
+    // reaches Laravel (not the SPA catch-all) and rides the dev proxy, and
+    // behind the same token + subscription gates as the dashboard it feeds.
+    ->withBroadcasting(
+        __DIR__.'/../routes/channels.php',
+        ['prefix' => 'api', 'middleware' => ['api', 'auth:sanctum', 'subscribed']],
+    )
     ->withMiddleware(function (Middleware $middleware): void {
         // Railway (and any hosting) terminates TLS at its proxy; trust it so
         // generated URLs use https and the real client IP.
@@ -33,6 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'super-admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
             'subscribed' => \App\Http\Middleware\EnsureSubscribed::class,
+            'billing' => \App\Http\Middleware\EnsureBillingEnabled::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

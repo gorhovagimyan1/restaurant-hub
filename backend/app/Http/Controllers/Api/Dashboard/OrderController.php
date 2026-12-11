@@ -6,6 +6,7 @@ use App\Enums\OrderItemStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PrepStation;
 use App\Enums\TableStatus;
+use App\Events\RestaurantActivity;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Concerns\ResolvesRestaurant;
 use App\Http\Controllers\Controller;
@@ -150,6 +151,8 @@ class OrderController extends Controller
             $this->releaseTableIfIdle($order);
         }
 
+        RestaurantActivity::notify($order->restaurant_id);
+
         return ApiResponse::success(
             new OrderResource($order->load(['items.product', 'table'])),
             'Order status updated.',
@@ -175,6 +178,8 @@ class OrderController extends Controller
             $this->cascadeToItems($order, $status, $stations);
             $order->syncStatusFromItems();
         });
+
+        RestaurantActivity::notify($order->restaurant_id);
 
         return ApiResponse::success(
             new OrderResource($order->refresh()->load(['items.product', 'table'])),

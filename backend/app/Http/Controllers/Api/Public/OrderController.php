@@ -6,6 +6,7 @@ use App\Enums\OrderItemStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PrepStation;
 use App\Enums\TableStatus;
+use App\Events\RestaurantActivity;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Concerns\ResolvesDiningSession;
 use App\Http\Controllers\Controller;
@@ -121,6 +122,9 @@ class OrderController extends Controller
 
             return $order;
         });
+
+        // The kitchen and the orders board see it now, not on their next poll.
+        RestaurantActivity::notify($restaurant->id);
 
         // After commit, so a mail hiccup can never cost the guest their order.
         try {

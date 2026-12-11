@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Role;
 use App\Notifications\ResetPasswordNotification;
 use App\Traits\HasUuid;
 use Database\Factories\UserFactory;
@@ -71,6 +72,21 @@ class User extends Authenticatable
             ->using(RestaurantUser::class)
             ->withPivot(['is_active', 'joined_at'])
             ->withTimestamps();
+    }
+
+    /**
+     * The restaurant this user works in: the one they belong to, or for a
+     * platform super-admin (who belongs to none) the first restaurant.
+     */
+    public function currentRestaurant(): ?Restaurant
+    {
+        $restaurant = $this->restaurants()->first();
+
+        if ($restaurant === null && $this->hasRole(Role::SuperAdmin->value)) {
+            $restaurant = Restaurant::query()->orderBy('id')->first();
+        }
+
+        return $restaurant;
     }
 
     /**

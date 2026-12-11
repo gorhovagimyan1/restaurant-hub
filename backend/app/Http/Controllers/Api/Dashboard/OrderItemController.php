@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Dashboard;
 
 use App\Enums\OrderItemStatus;
+use App\Events\RestaurantActivity;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Concerns\ResolvesRestaurant;
 use App\Http\Controllers\Controller;
@@ -47,6 +48,9 @@ class OrderItemController extends Controller
 
         $order = $orderItem->order;
         $order->syncStatusFromItems();
+
+        // e.g. the kitchen marks a dish ready: the waiter's board lights up.
+        RestaurantActivity::notify($order->restaurant_id);
 
         return ApiResponse::success(
             new OrderResource($order->load(['items.product', 'table'])),
