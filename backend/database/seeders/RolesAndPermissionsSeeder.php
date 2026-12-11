@@ -22,7 +22,7 @@ class RolesAndPermissionsSeeder extends Seeder
         }
 
         // Create roles and grant their permissions.
-        foreach ($this->rolePermissions() as $role => $permissions) {
+        foreach (self::rolePermissions() as $role => $permissions) {
             Role::findOrCreate($role)->syncPermissions($permissions);
         }
     }
@@ -36,7 +36,7 @@ class RolesAndPermissionsSeeder extends Seeder
      *
      * @return array<string, array<int, string>>
      */
-    private function rolePermissions(): array
+    public static function rolePermissions(): array
     {
         $all = PermissionEnum::values();
 

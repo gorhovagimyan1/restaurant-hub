@@ -21,6 +21,11 @@ done
 # Railway's pre-deploy hook.
 php artisan migrate --force
 
+# Roles, permissions, category catalog and plans: a fresh database can't take
+# a single registration without them. Only adds what's missing, so it never
+# undoes changes made in the admin area.
+php artisan app:seed-reference-data
+
 # Realtime: Reverb listens on localhost only and Caddy proxies /app to it, so
 # browsers reach it on the app's own domain and port. Laravel publishes to it
 # over localhost too; default those settings so Railway only needs
