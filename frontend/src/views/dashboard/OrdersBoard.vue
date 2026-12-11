@@ -11,7 +11,7 @@ import { formatPrice } from '@/utils/format'
 
 const { t } = useI18n()
 const store = useOrdersStore()
-const { kitchen, openTables, done, loading, error, freshIds, lastUpdated } = storeToRefs(store)
+const { kitchen, openTables, done, loading, error, actionError, freshIds, lastUpdated } = storeToRefs(store)
 
 const soundOn = ref(true)
 const settlingId = ref(null)
@@ -115,6 +115,7 @@ onBeforeUnmount(() => store.stop())
     </header>
 
     <p v-if="error" class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">{{ error }}</p>
+    <p v-if="actionError" class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600" role="alert">{{ actionError }}</p>
 
     <!-- Waiter / bill calls -->
     <ServiceCallsBanner />
