@@ -17,12 +17,14 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist \
       --no-interaction --no-progress --ignore-platform-reqs
 
 # --- 3. Runtime --------------------------------------------------------------
-FROM dunglas/frankenphp:1-php8.3
+FROM dunglas/frankenphp:1-php8.5
 
-RUN install-php-extensions pdo_mysql bcmath intl gd zip opcache pcntl \
+RUN install-php-extensions pdo_mysql bcmath intl gd zip pcntl \
  && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
  && printf 'upload_max_filesize=10M\npost_max_size=12M\nmemory_limit=256M\n' \
-      > "$PHP_INI_DIR/conf.d/zz-app.ini"
+      > "$PHP_INI_DIR/conf.d/zz-app.ini" \
+ && printf 'opcache.memory_consumption=256\nopcache.interned_strings_buffer=32\nopcache.max_accelerated_files=30000\nopcache.validate_timestamps=0\nopcache.jit=tracing\nopcache.jit_buffer_size=64M\nrealpath_cache_size=4096K\nrealpath_cache_ttl=600\n' \
+      > "$PHP_INI_DIR/conf.d/zz-opcache.ini"
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
