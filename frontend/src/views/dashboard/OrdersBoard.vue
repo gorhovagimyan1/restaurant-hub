@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
+import { useDialog } from '@/composables/useDialog'
 import { intlLocale } from '@/i18n'
 import { Bell, BellOff, ReceiptText, CookingPot } from 'lucide-vue-next'
 import { useOrdersStore } from '@/stores/orders'
@@ -10,6 +11,7 @@ import ServiceCallsBanner from '@/components/dashboard/ServiceCallsBanner.vue'
 import { formatPrice } from '@/utils/format'
 
 const { t } = useI18n()
+const dialog = useDialog()
 const store = useOrdersStore()
 const { kitchen, openTables, done, loading, error, actionError, freshIds, lastUpdated } = storeToRefs(store)
 
@@ -58,7 +60,15 @@ async function advance(order, status) {
 }
 
 async function cancel(order) {
-  if (!window.confirm(t('orders.cancelConfirm', { number: order.order_number }))) return
+  if (
+    !(await dialog.confirm({
+      message: t('orders.cancelConfirm', { number: order.order_number }),
+      danger: true,
+      confirmText: t('common.yes'),
+      cancelText: t('common.no'),
+    }))
+  )
+    return
   try {
     await store.advance(order, 'cancelled')
   } catch {
@@ -68,9 +78,9 @@ async function cancel(order) {
 
 async function settle(table) {
   if (
-    !window.confirm(
-      t('orders.settleConfirm', { table: table.name, amount: formatPrice(table.total) }),
-    )
+    !(await dialog.confirm({
+      message: t('orders.settleConfirm', { table: table.name, amount: formatPrice(table.total) }),
+    }))
   )
     return
   settlingId.value = table.id

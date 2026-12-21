@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDialog } from '@/composables/useDialog'
 import { storeToRefs } from 'pinia'
 import { Plus, Pencil, Trash2, Star, Boxes } from 'lucide-vue-next'
 import { useDashboardStore } from '@/stores/dashboard'
@@ -11,6 +12,7 @@ import ProductFormModal from '@/components/dashboard/ProductFormModal.vue'
 import StockModal from '@/components/dashboard/StockModal.vue'
 
 const { t } = useI18n()
+const dialog = useDialog()
 const dashboard = useDashboardStore()
 const {
   restaurant,
@@ -34,13 +36,13 @@ function currency() {
 }
 
 async function confirmDeleteCategory(category) {
-  if (confirm(t('menuManager.confirmDeleteCategory', { name: category.name }))) {
+  if (await dialog.confirm({ message: t('menuManager.confirmDeleteCategory', { name: category.name }), danger: true, confirmText: t('common.delete') })) {
     await dashboard.removeCategory(category.id)
   }
 }
 
 async function confirmDeleteProduct(product) {
-  if (confirm(t('menuManager.confirmDeleteProduct', { name: product.name }))) {
+  if (await dialog.confirm({ message: t('menuManager.confirmDeleteProduct', { name: product.name }), danger: true, confirmText: t('common.delete') })) {
     await dashboard.removeProduct(product.id)
   }
 }

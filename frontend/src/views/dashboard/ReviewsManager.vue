@@ -2,11 +2,13 @@
 import { ref, onMounted, watch } from 'vue'
 import { Trash2 } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
+import { useDialog } from '@/composables/useDialog'
 import { intlLocale } from '@/i18n'
 import { getReviews, deleteReview } from '@/services/dashboard'
 import StarRating from '@/components/ui/StarRating.vue'
 
 const { t, locale } = useI18n()
+const dialog = useDialog()
 const reviews = ref([])
 const meta = ref({ current_page: 1, last_page: 1, total: 0 })
 const loading = ref(false)
@@ -29,7 +31,7 @@ async function load() {
 }
 
 async function remove(review) {
-  if (!confirm(t('orders.deleteReviewConfirm', { name: review.product_name }))) return
+  if (!(await dialog.confirm({ message: t('orders.deleteReviewConfirm', { name: review.product_name }), danger: true, confirmText: t('common.delete') }))) return
   try {
     await deleteReview(review.id)
     await load()

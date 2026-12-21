@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDialog } from '@/composables/useDialog'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
 import {
@@ -13,6 +14,7 @@ import {
 } from '@/services/employees'
 
 const { t } = useI18n()
+const dialog = useDialog()
 const auth = useAuthStore()
 const { user } = storeToRefs(auth)
 
@@ -94,7 +96,7 @@ async function toggleActive(employee) {
 }
 
 async function remove(employee) {
-  if (!window.confirm(t('employees.confirmRemove', { name: employee.full_name }))) return
+  if (!(await dialog.confirm({ message: t('employees.confirmRemove', { name: employee.full_name }), danger: true, confirmText: t('common.delete') }))) return
   try {
     await deleteEmployee(employee.id)
     employees.value = employees.value.filter((e) => e.id !== employee.id)
