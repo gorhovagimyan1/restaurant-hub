@@ -83,6 +83,7 @@ async function submit() {
             autocomplete="new-password"
             class="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
           />
+          <p v-if="passwordConfirmation && passwordConfirmation !== password" class="mt-1 text-xs text-red-600">{{ t('auth.register.mismatch') }}</p>
         </div>
 
         <p v-if="message" class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">
@@ -94,7 +95,7 @@ async function submit() {
 
         <button
           type="submit"
-          :disabled="submitting || !isStrongPassword(password)"
+          :disabled="submitting || !isStrongPassword(password) || password !== passwordConfirmation"
           class="w-full rounded-lg bg-brand-500 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:opacity-60"
         >
           {{ submitting ? t('auth.reset.submitting') : t('auth.reset.submit') }}
