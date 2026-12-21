@@ -34,7 +34,7 @@ const features = [
         <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25 backdrop-blur">
           <UtensilsCrossed :size="22" />
         </span>
-        <span class="text-lg font-bold tracking-tight">Restaurant Hub</span>
+        <span class="text-lg font-bold tracking-tight">OrderRest</span>
       </div>
 
       <div class="relative">
@@ -51,7 +51,7 @@ const features = [
         </ul>
       </div>
 
-      <p class="relative text-xs text-white/60">© Restaurant Hub</p>
+      <p class="relative text-xs text-white/60">© OrderRest</p>
     </aside>
 
     <!-- Form panel -->
@@ -65,7 +65,7 @@ const features = [
           <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-white">
             <UtensilsCrossed :size="18" />
           </span>
-          <span class="font-bold tracking-tight text-ink-900">Restaurant Hub</span>
+          <span class="font-bold tracking-tight text-ink-900">OrderRest</span>
         </div>
 
         <h1 v-if="title" class="text-2xl font-bold tracking-tight text-ink-900">{{ title }}</h1>

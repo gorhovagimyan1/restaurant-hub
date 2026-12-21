@@ -1,6 +1,6 @@
 export default {
   en: {
-    brand: 'Restaurant Hub',
+    brand: 'OrderRest',
     email: 'Email',
     password: 'Password',
     firstName: 'First name',
@@ -105,7 +105,7 @@ export default {
     },
   },
   ru: {
-    brand: 'Restaurant Hub',
+    brand: 'OrderRest',
     email: 'Эл. почта',
     password: 'Пароль',
     firstName: 'Имя',
@@ -210,7 +210,7 @@ export default {
     },
   },
   hy: {
-    brand: 'Restaurant Hub',
+    brand: 'OrderRest',
     email: 'Էլ. փոստ',
     password: 'Գաղտնաբառ',
     firstName: 'Անուն',

@@ -164,7 +164,7 @@ async function logout() {
             <span class="block truncate text-sm font-semibold text-ink-900">
               {{ restaurant?.name || t('auth.brand') }}
             </span>
-            <span class="block truncate text-xs text-ink-400">Restaurant Hub</span>
+            <span class="block truncate text-xs text-ink-400">OrderRest</span>
           </span>
         </RouterLink>
         <button
