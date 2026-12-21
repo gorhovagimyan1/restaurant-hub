@@ -32,7 +32,8 @@ WORKDIR /app
 COPY backend/ ./
 COPY --from=vendor /app/vendor ./vendor
 RUN composer dump-autoload --optimize --no-dev --no-interaction \
- && php artisan package:discover --ansi
+ && php artisan package:discover --ansi \
+ && cp vendor/laravel/octane/src/Commands/stubs/frankenphp-worker.php public/frankenphp-worker.php
 
 # SPA: hashed assets are served as static files; index.html is returned by
 # the catch-all route in routes/web.php.
