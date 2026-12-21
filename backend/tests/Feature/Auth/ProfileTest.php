@@ -85,12 +85,12 @@ class ProfileTest extends TestCase
 
         $this->putJson('/api/auth/password', [
             'current_password' => 'password',
-            'password' => 'brand-new-secret-1',
-            'password_confirmation' => 'brand-new-secret-1',
+            'password' => 'Brand-New-Secret-1',
+            'password_confirmation' => 'Brand-New-Secret-1',
         ])->assertOk()->assertJsonPath('success', true);
 
         $user->refresh();
-        $this->assertTrue(Hash::check('brand-new-secret-1', $user->password));
+        $this->assertTrue(Hash::check('Brand-New-Secret-1', $user->password));
     }
 
     public function test_change_password_rejects_a_wrong_current_password(): void
@@ -99,8 +99,8 @@ class ProfileTest extends TestCase
 
         $this->putJson('/api/auth/password', [
             'current_password' => 'wrong-password',
-            'password' => 'brand-new-secret-1',
-            'password_confirmation' => 'brand-new-secret-1',
+            'password' => 'Brand-New-Secret-1',
+            'password_confirmation' => 'Brand-New-Secret-1',
         ])->assertStatus(422)->assertJsonValidationErrors('current_password');
 
         $user->refresh();
@@ -124,7 +124,7 @@ class ProfileTest extends TestCase
 
         $this->putJson('/api/auth/password', [
             'current_password' => 'password',
-            'password' => 'brand-new-secret-1',
+            'password' => 'Brand-New-Secret-1',
             'password_confirmation' => 'mismatch',
         ])->assertStatus(422)->assertJsonValidationErrors('password');
     }
@@ -139,8 +139,8 @@ class ProfileTest extends TestCase
 
         $this->withToken($current->plainTextToken)->putJson('/api/auth/password', [
             'current_password' => 'password',
-            'password' => 'brand-new-secret-1',
-            'password_confirmation' => 'brand-new-secret-1',
+            'password' => 'Brand-New-Secret-1',
+            'password_confirmation' => 'Brand-New-Secret-1',
         ])->assertOk();
 
         $tokens = $user->tokens()->pluck('name');

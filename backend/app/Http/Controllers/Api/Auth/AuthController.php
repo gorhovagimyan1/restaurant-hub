@@ -63,6 +63,12 @@ class AuthController extends Controller
             return [$user, $restaurant];
         });
 
+        if (config('auth.verification.required')) {
+            // The account exists either way; a failed send can be retried
+            // from the "check your inbox" screen.
+            rescue(fn () => $user->sendEmailVerificationNotification());
+        }
+
         $token = $user->createToken('auth')->plainTextToken;
 
         return ApiResponse::created([

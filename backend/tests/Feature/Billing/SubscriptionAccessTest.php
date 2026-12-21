@@ -68,8 +68,8 @@ class SubscriptionAccessTest extends TestCase
             'first_name' => 'Ani',
             'last_name' => 'Grigoryan',
             'email' => 'new-owner@example.test',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
+            'password' => 'Password-123',
+            'password_confirmation' => 'Password-123',
             'restaurant_name' => 'Brand New Bistro',
         ])->assertCreated();
 

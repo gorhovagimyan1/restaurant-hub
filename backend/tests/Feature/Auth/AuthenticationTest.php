@@ -31,8 +31,8 @@ class AuthenticationTest extends TestCase
             'last_name' => 'Lovelace',
             'email' => 'ada@example.test',
             'restaurant_name' => "Ada's Bistro",
-            'password' => 'super-secret-1',
-            'password_confirmation' => 'super-secret-1',
+            'password' => 'Super-Secret-1',
+            'password_confirmation' => 'Super-Secret-1',
         ], $overrides);
     }
 

@@ -54,12 +54,12 @@ class PasswordResetTest extends TestCase
         $this->postJson('/api/auth/reset-password', [
             'token' => $token,
             'email' => $user->email,
-            'password' => 'new-password-123',
-            'password_confirmation' => 'new-password-123',
+            'password' => 'New-Password-123',
+            'password_confirmation' => 'New-Password-123',
         ])->assertOk()->assertJsonPath('success', true);
 
         $user->refresh();
-        $this->assertTrue(Hash::check('new-password-123', $user->password));
+        $this->assertTrue(Hash::check('New-Password-123', $user->password));
     }
 
     public function test_password_reset_fails_with_an_invalid_token(): void
@@ -69,8 +69,8 @@ class PasswordResetTest extends TestCase
         $this->postJson('/api/auth/reset-password', [
             'token' => 'invalid-token',
             'email' => $user->email,
-            'password' => 'new-password-123',
-            'password_confirmation' => 'new-password-123',
+            'password' => 'New-Password-123',
+            'password_confirmation' => 'New-Password-123',
         ])->assertStatus(422)->assertJsonValidationErrors('email');
 
         $user->refresh();
@@ -85,7 +85,7 @@ class PasswordResetTest extends TestCase
         $this->postJson('/api/auth/reset-password', [
             'token' => $token,
             'email' => $user->email,
-            'password' => 'new-password-123',
+            'password' => 'New-Password-123',
             'password_confirmation' => 'different-123',
         ])->assertStatus(422)->assertJsonValidationErrors('password');
     }
@@ -101,8 +101,8 @@ class PasswordResetTest extends TestCase
         $this->postJson('/api/auth/reset-password', [
             'token' => $token,
             'email' => $user->email,
-            'password' => 'new-password-123',
-            'password_confirmation' => 'new-password-123',
+            'password' => 'New-Password-123',
+            'password_confirmation' => 'New-Password-123',
         ])->assertOk();
 
         $this->assertSame(0, $user->tokens()->count());

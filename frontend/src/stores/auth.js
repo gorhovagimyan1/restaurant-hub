@@ -24,6 +24,13 @@ export const useAuthStore = defineStore('auth', () => {
   // are no plans, checkout or payment screens anywhere.
   const billingEnabled = computed(() => user.value?.features?.billing !== false)
 
+  // Signed up (or changed email) but hasn't opened the confirmation link yet,
+  // while the platform requires it: only the "check your inbox" screen and
+  // the profile are open to them.
+  const mustVerifyEmail = computed(
+    () => !!user.value && user.value.features?.email_verification === true && !user.value.email_verified,
+  )
+
   // Platform super-admins are routed to the cross-tenant admin area.
   const isSuperAdmin = computed(() => roles.value.includes('super-admin'))
 
@@ -118,6 +125,12 @@ export const useAuthStore = defineStore('auth', () => {
     return user.value
   }
 
+  // Send the "confirm your email" message again.
+  async function resendVerificationEmail() {
+    const { data } = await http.post('/auth/email/verification-notification')
+    return data.message
+  }
+
   // Change the signed-in user's password (revokes other sessions server-side).
   async function changePassword(payload) {
     const { data } = await http.put('/auth/password', payload)
@@ -141,6 +154,8 @@ export const useAuthStore = defineStore('auth', () => {
     fetchMe,
     logout,
     billingEnabled,
+    mustVerifyEmail,
+    resendVerificationEmail,
     forgotPassword,
     resetPassword,
     updateProfile,

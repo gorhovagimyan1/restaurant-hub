@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import AuthShell from '@/components/auth/AuthShell.vue'
+import PasswordInput from '@/components/ui/PasswordInput.vue'
 
 const { t } = useI18n()
 
@@ -51,9 +52,8 @@ const inputClass =
             {{ t('auth.login.forgot') }}
           </RouterLink>
         </div>
-        <input
+        <PasswordInput
           v-model="password"
-          type="password"
           required
           autocomplete="current-password"
           :class="inputClass"

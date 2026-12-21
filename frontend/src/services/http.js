@@ -41,6 +41,14 @@ http.interceptors.response.use(
       }
     }
 
+    // The account's email isn't confirmed yet (and the platform requires it).
+    if (status === 403 && error?.response?.data?.errors?.code === 'email_unverified') {
+      const { default: router } = await import('@/router')
+      if (router.currentRoute.value.name !== 'verify-email') {
+        router.push({ name: 'verify-email' })
+      }
+    }
+
     // Payment Required: every gated dashboard endpoint answers this once the
     // trial runs out, so catching it here means no screen has to check.
     if (status === 402) {

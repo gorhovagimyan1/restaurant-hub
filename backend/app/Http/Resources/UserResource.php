@@ -22,6 +22,7 @@ class UserResource extends JsonResource
             'last_name' => $this->last_name,
             'full_name' => $this->full_name,
             'email' => $this->email,
+            'email_verified' => $this->hasVerifiedEmail(),
             'phone' => $this->phone,
             'is_active' => $this->is_active,
             'roles' => $this->whenLoaded('roles', fn () => $this->getRoleNames()),
@@ -36,6 +37,7 @@ class UserResource extends JsonResource
             // Platform-wide switches the SPA needs (e.g. hide Admin → Payments).
             'features' => [
                 'billing' => (bool) config('billing.enabled'),
+                'email_verification' => (bool) config('auth.verification.required'),
             ],
             'created_at' => $this->created_at,
         ];

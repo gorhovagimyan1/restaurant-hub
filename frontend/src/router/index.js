@@ -44,6 +44,14 @@ const router = createRouter({
       component: () => import('@/views/dashboard/ResetPasswordView.vue'),
     },
     {
+      // "Check your inbox" after sign-up, and where the emailed confirmation
+      // link lands (?status=verified|expired|invalid). Open without a token so
+      // the link works on any device.
+      path: '/verify-email',
+      name: 'verify-email',
+      component: () => import('@/views/dashboard/VerifyEmailView.vue'),
+    },
+    {
       // Standalone so both managerial and kitchen staff can reach it without
       // tripping the DashboardLayout's kitchen-only redirect.
       path: '/profile',
@@ -232,6 +240,19 @@ router.beforeEach(async (to) => {
   if (to.meta.requiresAuth && !hasToken) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
+  // An unconfirmed email keeps the account out of everything but the
+  // "check your inbox" screen and the profile (to fix a mistyped address).
+  if (to.meta.requiresAuth && to.name !== 'profile') {
+    if (!auth.user) {
+      try {
+        await auth.fetchMe()
+      } catch {
+        return { name: 'login', query: { redirect: to.fullPath } }
+      }
+    }
+    if (auth.mustVerifyEmail) return { name: 'verify-email' }
+  }
+
   if ((to.name === 'login' || to.name === 'register') && hasToken) {
     // Send already-authenticated users to their role's home (kitchen staff to
     // the kitchen display, everyone else to the owner dashboard).

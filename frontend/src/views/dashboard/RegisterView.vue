@@ -4,6 +4,9 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import AuthShell from '@/components/auth/AuthShell.vue'
+import PasswordInput from '@/components/ui/PasswordInput.vue'
+import PasswordRules from '@/components/ui/PasswordRules.vue'
+import { isStrongPassword } from '@/utils/password'
 
 const { t } = useI18n()
 
@@ -32,6 +35,8 @@ async function submit() {
   generalError.value = null
   try {
     await auth.register({ ...form, phone: form.phone.trim() || null })
+    // First confirm the email address, when the platform asks for it.
+    if (auth.mustVerifyEmail) return router.push({ name: 'verify-email' })
     // Straight to pricing rather than the dashboard: a new owner should see
     // what the product costs up front. They can still take the trial from
     // there, so this informs rather than blocks.
@@ -91,22 +96,22 @@ const inputClass =
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="mb-1.5 block text-sm font-medium text-ink-700">{{ t('auth.password') }}</label>
-          <input v-model="form.password" type="password" required autocomplete="new-password" :class="inputClass" />
+          <PasswordInput v-model="form.password" required autocomplete="new-password" :class="inputClass" />
           <p v-if="fieldError('password')" class="mt-1 text-xs text-red-600">
             {{ fieldError('password') }}
           </p>
         </div>
         <div>
           <label class="mb-1.5 block text-sm font-medium text-ink-700">{{ t('auth.register.confirm') }}</label>
-          <input
+          <PasswordInput
             v-model="form.password_confirmation"
-            type="password"
             required
             autocomplete="new-password"
             :class="inputClass"
           />
         </div>
       </div>
+      <PasswordRules :password="form.password" class="!mt-2" />
 
       <p v-if="generalError" class="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600">
         {{ generalError }}
@@ -114,7 +119,7 @@ const inputClass =
 
       <button
         type="submit"
-        :disabled="auth.loading"
+        :disabled="auth.loading || !isStrongPassword(form.password)"
         class="btn-brand w-full rounded-xl py-3 text-sm font-semibold transition hover:-translate-y-0.5 disabled:opacity-60"
       >
         {{ auth.loading ? t('auth.register.submitting') : t('auth.register.submit') }}
