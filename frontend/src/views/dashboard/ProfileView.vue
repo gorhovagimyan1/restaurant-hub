@@ -214,6 +214,7 @@ async function savePassword() {
               autocomplete="new-password"
               class="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
             />
+            <p v-if="pw.password_confirmation && pw.password_confirmation !== pw.password" class="mt-1 text-xs text-red-600">{{ t('auth.register.mismatch') }}</p>
           </div>
 
           <p v-if="pwErrors._" class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
@@ -225,7 +226,7 @@ async function savePassword() {
 
           <button
             type="submit"
-            :disabled="savingPassword || !isStrongPassword(pw.password)"
+            :disabled="savingPassword || !pw.current_password || !isStrongPassword(pw.password) || pw.password !== pw.password_confirmation"
             class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:opacity-60"
           >
             {{ savingPassword ? t('auth.profile.updating') : t('auth.profile.changePassword') }}
