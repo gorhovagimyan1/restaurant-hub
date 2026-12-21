@@ -20,6 +20,11 @@
 		@hashed path /assets/*
 		header @hashed Cache-Control "public, max-age=31536000, immutable"
 
+		# Uploaded images get random file names (Laravel's store()), so a
+		# replaced image always has a new URL and browsers can keep old ones.
+		@uploads path /storage/*
+		header @uploads Cache-Control "public, max-age=2592000"
+
 		php_server
 	}
 }
