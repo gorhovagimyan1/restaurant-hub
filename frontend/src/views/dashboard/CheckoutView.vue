@@ -154,7 +154,7 @@ onBeforeUnmount(() => clearTimeout(pollTimer))
           >
             <UtensilsCrossed :size="20" :stroke-width="2.25" />
           </span>
-          <span class="font-semibold tracking-tight text-ink-900">Restaurant Hub</span>
+          <span class="font-semibold tracking-tight text-ink-900">OrderRest</span>
         </div>
         <button
           class="flex items-center gap-1.5 text-sm text-ink-500 transition hover:text-ink-800"

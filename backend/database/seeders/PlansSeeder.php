@@ -19,7 +19,7 @@ class PlansSeeder extends Seeder
         Plan::updateOrCreate(
             ['slug' => 'standard'],
             [
-                'name' => 'Restaurant Hub',
+                'name' => 'OrderRest',
                 'description' => 'Everything you need to take orders from your tables.',
                 // Yearly is priced at ten months, so a year saves about 17%.
                 'monthly_price' => 14900,
