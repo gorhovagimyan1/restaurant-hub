@@ -1,6 +1,7 @@
 <script setup>
 import { ref, reactive, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDialog } from '@/composables/useDialog'
 import { Plus, Pencil, Trash2, Eye, EyeOff, RefreshCw } from 'lucide-vue-next'
 import { LOCALES } from '@/i18n'
 import { getCategoryPresets, saveCategoryPreset, deleteCategoryPreset } from '@/services/admin'
@@ -12,6 +13,7 @@ import { getCategoryPresets, saveCategoryPreset, deleteCategoryPreset } from '@/
  */
 
 const { t, locale } = useI18n()
+const dialog = useDialog()
 
 const presets = ref([])
 const loading = ref(true)
@@ -101,7 +103,7 @@ async function toggle(preset) {
 }
 
 async function remove(preset) {
-  if (!window.confirm(t('catalog.confirmDelete', { name: preset.name }))) return
+  if (!(await dialog.confirm({ message: t('catalog.confirmDelete', { name: preset.name }), danger: true, confirmText: t('common.delete') }))) return
   busyId.value = preset.id
   try {
     await deleteCategoryPreset(preset.id)

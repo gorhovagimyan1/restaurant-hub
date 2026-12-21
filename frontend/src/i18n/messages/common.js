@@ -9,6 +9,9 @@ export default {
     loading: 'Loading…',
     yes: 'Yes',
     no: 'No',
+    ok: 'OK',
+    confirm: 'Confirm',
+    areYouSure: 'Are you sure?',
   },
   ru: {
     language: 'Язык',
@@ -20,6 +23,9 @@ export default {
     loading: 'Загрузка…',
     yes: 'Да',
     no: 'Нет',
+    ok: 'ОК',
+    confirm: 'Подтвердить',
+    areYouSure: 'Вы уверены?',
   },
   hy: {
     language: 'Լեզու',
@@ -31,5 +37,8 @@ export default {
     loading: 'Բեռնվում է…',
     yes: 'Այո',
     no: 'Ոչ',
+    ok: 'Լավ',
+    confirm: 'Հաստատել',
+    areYouSure: 'Համոզվա՞ծ եք',
   },
 }

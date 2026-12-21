@@ -1,10 +1,12 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDialog } from '@/composables/useDialog'
 import { fetchTables, createTable, deleteTable } from '@/services/tables'
 import TableQrCard from '@/components/dashboard/TableQrCard.vue'
 
 const { t } = useI18n()
+const dialog = useDialog()
 const tables = ref([])
 const loading = ref(true)
 const error = ref(null)
@@ -42,7 +44,7 @@ async function add() {
 }
 
 async function remove(table) {
-  if (!window.confirm(t('tables.deleteConfirm', { name: table.name }))) return
+  if (!(await dialog.confirm({ message: t('tables.deleteConfirm', { name: table.name }), danger: true, confirmText: t('common.delete') }))) return
   try {
     await deleteTable(table.id)
     tables.value = tables.value.filter((t) => t.id !== table.id)

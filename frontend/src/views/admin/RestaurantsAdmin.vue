@@ -1,6 +1,7 @@
 <script setup>
 import { ref, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDialog } from '@/composables/useDialog'
 import { Search, Trash2, RefreshCw, ExternalLink } from 'lucide-vue-next'
 import {
   getRestaurants,
@@ -11,6 +12,7 @@ import {
 } from '@/services/admin'
 
 const { t } = useI18n()
+const dialog = useDialog()
 
 const restaurants = ref([])
 const loading = ref(true)
@@ -58,9 +60,10 @@ async function changeStatus(restaurant, status) {
 
 async function remove(restaurant) {
   if (
-    !window.confirm(
-      t('admin.restaurants.confirmRemove', { name: restaurant.name }),
-    )
+    !(await dialog.confirm({
+      message: t('admin.restaurants.confirmRemove', { name: restaurant.name }),
+      danger: true, confirmText: t('common.delete'),
+    }))
   )
     return
   busyId.value = restaurant.id

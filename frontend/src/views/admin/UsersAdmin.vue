@@ -1,11 +1,13 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDialog } from '@/composables/useDialog'
 import { Search, RefreshCw, Power } from 'lucide-vue-next'
 import { getUsers, updateUserStatus, updateUserRoles, roleLabel, ROLE_SLUGS } from '@/services/admin'
 import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
+const dialog = useDialog()
 const auth = useAuthStore()
 
 const users = ref([])
@@ -65,7 +67,10 @@ async function changeRole(user, role) {
 
 async function toggleActive(user) {
   const next = !user.is_active
-  if (!next && !window.confirm(t('admin.users.confirmDeactivate', { name: user.full_name })))
+  if (
+    !next &&
+    !(await dialog.confirm({ message: t('admin.users.confirmDeactivate', { name: user.full_name }), danger: true }))
+  )
     return
   busyId.value = user.id
   try {
