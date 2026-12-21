@@ -33,8 +33,8 @@ class SeedReferenceDataTest extends TestCase
             'first_name' => 'Ani',
             'last_name' => 'Grigoryan',
             'email' => 'owner@example.test',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
+            'password' => 'Password-123',
+            'password_confirmation' => 'Password-123',
             'restaurant_name' => 'Fresh Bistro',
         ])->assertCreated();
     }

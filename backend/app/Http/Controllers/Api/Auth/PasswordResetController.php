@@ -42,6 +42,12 @@ class PasswordResetController extends Controller
                     'remember_token' => Str::random(60),
                 ])->save();
 
+                // The link reached their inbox, so the address is confirmed
+                // (this is also how invited employees set their password).
+                if (! $user->hasVerifiedEmail()) {
+                    $user->markEmailAsVerified();
+                }
+
                 // Invalidate any existing API tokens after a password reset.
                 $user->tokens()->delete();
 

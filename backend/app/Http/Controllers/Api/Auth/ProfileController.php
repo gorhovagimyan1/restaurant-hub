@@ -18,7 +18,19 @@ class ProfileController extends Controller
     public function update(UpdateProfileRequest $request): JsonResponse
     {
         $user = $request->user();
-        $user->update($request->validated());
+        $user->fill($request->validated());
+
+        // A new address has to be confirmed again, like at sign-up.
+        $mustReverify = $user->isDirty('email') && config('auth.verification.required');
+        if ($mustReverify) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
+
+        if ($mustReverify) {
+            rescue(fn () => $user->sendEmailVerificationNotification());
+        }
 
         return ApiResponse::success(
             new UserResource($user->load('roles')),

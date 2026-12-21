@@ -25,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
     // behind the same token + subscription gates as the dashboard it feeds.
     ->withBroadcasting(
         __DIR__.'/../routes/channels.php',
-        ['prefix' => 'api', 'middleware' => ['api', 'auth:sanctum', 'subscribed']],
+        ['prefix' => 'api', 'middleware' => ['api', 'auth:sanctum', 'verified.email', 'subscribed']],
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Railway (and any hosting) terminates TLS at its proxy; trust it so
@@ -40,6 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'super-admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
             'subscribed' => \App\Http\Middleware\EnsureSubscribed::class,
+            'verified.email' => \App\Http\Middleware\EnsureEmailVerified::class,
             'billing' => \App\Http\Middleware\EnsureBillingEnabled::class,
         ]);
     })

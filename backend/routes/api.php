@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\Admin\RoleController as AdminRoleController;
 use App\Http\Controllers\Api\Admin\SubscriptionAdminController;
 use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\Auth\AuthController;
+use App\Http\Controllers\Api\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\Auth\PasswordResetController;
 use App\Http\Controllers\Api\Auth\ProfileController;
 use App\Http\Controllers\Api\Dashboard\BusinessHoursController;
@@ -79,6 +80,12 @@ Route::prefix('auth')->group(function () {
     Route::post('forgot-password', [PasswordResetController::class, 'forgot']);
     Route::post('reset-password', [PasswordResetController::class, 'reset']);
 
+    // The link in the "confirm your email" message. Signed, so it needs no
+    // session: it works on whichever device the email is opened.
+    Route::get('email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware('throttle:6,1')
+        ->name('verification.verify');
+
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
@@ -86,6 +93,9 @@ Route::prefix('auth')->group(function () {
         // Authenticated profile management.
         Route::put('profile', [ProfileController::class, 'update']);
         Route::put('password', [ProfileController::class, 'changePassword']);
+
+        Route::post('email/verification-notification', [EmailVerificationController::class, 'resend'])
+            ->middleware('throttle:3,1');
     });
 });
 
@@ -94,7 +104,7 @@ Route::prefix('auth')->group(function () {
  * Authenticated restaurant-owner dashboard: menu management scoped to the
  * user's own restaurant.
  */
-Route::prefix('dashboard')->middleware('auth:sanctum')->group(function () {
+Route::prefix('dashboard')->middleware(['auth:sanctum', 'verified.email'])->group(function () {
     /*
      * Billing sits OUTSIDE the `subscribed` gate below — an owner whose trial
      * has run out must still be able to see the plans and pay for one.
@@ -123,7 +133,7 @@ Route::prefix('dashboard')->middleware('auth:sanctum')->group(function () {
  * or subscription: lapse, and these answer 402 while the public customer
  * endpoints above keep serving diners.
  */
-Route::prefix('dashboard')->middleware(['auth:sanctum', 'subscribed'])->group(function () {
+Route::prefix('dashboard')->middleware(['auth:sanctum', 'verified.email', 'subscribed'])->group(function () {
     // At-a-glance overview (owners/managers with reporting access).
     Route::middleware('can:reports.view')->group(function () {
         Route::get('overview', [OverviewController::class, 'index']);
@@ -225,7 +235,7 @@ Route::prefix('dashboard')->middleware(['auth:sanctum', 'subscribed'])->group(fu
  * Owners hold every permission for their own restaurant, so these routes are
  * gated by role (super-admin) rather than by permission.
  */
-Route::prefix('admin')->middleware(['auth:sanctum', 'super-admin'])->group(function () {
+Route::prefix('admin')->middleware(['auth:sanctum', 'verified.email', 'super-admin'])->group(function () {
     // Platform-wide snapshot.
     Route::get('overview', [PlatformOverviewController::class, 'index']);
 

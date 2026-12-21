@@ -3,6 +3,9 @@ import { useI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import PasswordInput from '@/components/ui/PasswordInput.vue'
+import PasswordRules from '@/components/ui/PasswordRules.vue'
+import { isStrongPassword } from '@/utils/password'
 
 const { t } = useI18n()
 
@@ -64,19 +67,18 @@ async function submit() {
         </div>
         <div>
           <label class="mb-1 block text-sm font-medium text-ink-700">{{ t('auth.reset.newPassword') }}</label>
-          <input
+          <PasswordInput
             v-model="password"
-            type="password"
             required
             autocomplete="new-password"
             class="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
           />
+          <PasswordRules :password="password" />
         </div>
         <div>
           <label class="mb-1 block text-sm font-medium text-ink-700">{{ t('auth.reset.confirmPassword') }}</label>
-          <input
+          <PasswordInput
             v-model="passwordConfirmation"
-            type="password"
             required
             autocomplete="new-password"
             class="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
@@ -92,7 +94,7 @@ async function submit() {
 
         <button
           type="submit"
-          :disabled="submitting"
+          :disabled="submitting || !isStrongPassword(password)"
           class="w-full rounded-lg bg-brand-500 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:opacity-60"
         >
           {{ submitting ? t('auth.reset.submitting') : t('auth.reset.submit') }}

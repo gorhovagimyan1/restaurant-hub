@@ -114,4 +114,22 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Email verification
+    |--------------------------------------------------------------------------
+    |
+    | When required, a newly registered account (or one that changes its
+    | email) can sign in but can't use the dashboard or admin area until it
+    | opens the link emailed to it. Keep this off until a real mailer is
+    | configured (MAIL_MAILER), or nobody could ever get in.
+    |
+    */
+
+    'verification' => [
+        'required' => (bool) env('REQUIRE_EMAIL_VERIFICATION', false),
+        // Minutes the emailed link stays valid.
+        'expire' => (int) env('EMAIL_VERIFICATION_EXPIRE', 60 * 24),
+    ],
+
 ];

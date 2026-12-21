@@ -2,12 +2,17 @@
 import { useI18n } from 'vue-i18n'
 import { onMounted, reactive, ref } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue'
+import PasswordInput from '@/components/ui/PasswordInput.vue'
+import PasswordRules from '@/components/ui/PasswordRules.vue'
+import { isStrongPassword } from '@/utils/password'
 
 const { t } = useI18n()
 
 const auth = useAuthStore()
+const router = useRouter()
 const { user } = storeToRefs(auth)
 
 // --- Profile details form ---
@@ -47,6 +52,8 @@ async function saveProfile() {
   savingProfile.value = true
   try {
     await auth.updateProfile({ ...profile })
+    // A changed address has to be confirmed before going on.
+    if (auth.mustVerifyEmail) return router.push({ name: 'verify-email' })
     profileMessage.value = t('auth.profile.updated')
   } catch (err) {
     profileErrors.value = err?.response?.data?.errors || {}
@@ -176,9 +183,8 @@ async function savePassword() {
         <form class="mt-4 space-y-4" @submit.prevent="savePassword">
           <div>
             <label class="mb-1 block text-sm font-medium text-ink-700">{{ t('auth.profile.current') }}</label>
-            <input
+            <PasswordInput
               v-model="pw.current_password"
-              type="password"
               required
               autocomplete="current-password"
               class="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
@@ -189,22 +195,21 @@ async function savePassword() {
           </div>
           <div>
             <label class="mb-1 block text-sm font-medium text-ink-700">{{ t('auth.profile.newPassword') }}</label>
-            <input
+            <PasswordInput
               v-model="pw.password"
-              type="password"
               required
               autocomplete="new-password"
               class="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
             />
+            <PasswordRules :password="pw.password" />
             <p v-if="pwErrors.password" class="mt-1 text-xs text-red-600">
               {{ pwErrors.password[0] }}
             </p>
           </div>
           <div>
             <label class="mb-1 block text-sm font-medium text-ink-700">{{ t('auth.profile.confirmNew') }}</label>
-            <input
+            <PasswordInput
               v-model="pw.password_confirmation"
-              type="password"
               required
               autocomplete="new-password"
               class="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
@@ -220,7 +225,7 @@ async function savePassword() {
 
           <button
             type="submit"
-            :disabled="savingPassword"
+            :disabled="savingPassword || !isStrongPassword(pw.password)"
             class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:opacity-60"
           >
             {{ savingPassword ? t('auth.profile.updating') : t('auth.profile.changePassword') }}

@@ -10,6 +10,7 @@ use App\Services\Billing\SandboxGateway;
 use App\Services\Billing\StripeGateway;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 use Stripe\StripeClient;
 
 class AppServiceProvider extends ServiceProvider
@@ -82,6 +83,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Every new password (register, reset, change, invite): at least 8
+        // characters with an uppercase and a lowercase letter, a number and a
+        // symbol. The SPA shows the same checklist live (PasswordRules.vue).
+        Password::defaults(fn () => Password::min(8)->mixedCase()->numbers()->symbols());
+
         // Super Admin bypasses all permission checks.
         Gate::before(function ($user, string $ability) {
             return $user->hasRole(Role::SuperAdmin->value) ? true : null;
