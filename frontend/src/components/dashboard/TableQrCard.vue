@@ -4,6 +4,7 @@ import { ref, computed, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import QRCode from 'qrcode'
 import { X } from 'lucide-vue-next'
+import { markOnboarding } from '@/services/dashboard'
 
 const props = defineProps({
   table: { type: Object, required: true },
@@ -40,8 +41,14 @@ watchEffect(async () => {
   }
 })
 
+// Getting the code onto paper ticks off the checklist's "print QR codes" step.
+function markPrinted() {
+  markOnboarding('qr_printed').catch(() => {})
+}
+
 function download() {
   if (!dataUrl.value) return
+  markPrinted()
   const link = document.createElement('a')
   link.href = dataUrl.value
   link.download = `${props.table.name.replace(/\s+/g, '-').toLowerCase()}-qr.png`
@@ -52,6 +59,7 @@ const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 function print() {
   if (!dataUrl.value) return
+  markPrinted()
   const win = window.open('', '_blank')
   if (!win) return
   // The `<\/script>` below MUST keep its backslash: an unescaped closing tag

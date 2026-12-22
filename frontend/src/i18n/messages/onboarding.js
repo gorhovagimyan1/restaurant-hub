@@ -1,0 +1,47 @@
+export default {
+  en: {
+    title: 'Get your restaurant ready',
+    subtitle: 'Four steps to your first QR order.',
+    progress: '{done} of {total} done',
+    hide: 'Hide',
+    hideConfirm: 'Hide the getting-started checklist? You can still do every step from the menu on the left.',
+    doneTitle: "You're all set!",
+    doneText: 'Your menu is live and orders are coming in. You can hide this now.',
+    steps: {
+      menu: { title: 'Add your menu', text: 'Create a category and add your first dishes with prices and photos.', action: 'Open menu' },
+      tables: { title: 'Add your tables', text: 'Each table gets its own QR code, so you know where every order comes from.', action: 'Add tables' },
+      qr: { title: 'Print your QR codes', text: 'Download or print the codes and put one on each table.', action: 'Get QR codes' },
+      order: { title: 'Place a test order', text: 'Open a table’s menu on your phone and order something. It appears on Live orders.', action: 'Open a table menu' },
+    },
+  },
+  ru: {
+    title: 'Подготовьте ресторан',
+    subtitle: 'Четыре шага до первого заказа по QR.',
+    progress: 'Готово {done} из {total}',
+    hide: 'Скрыть',
+    hideConfirm: 'Скрыть список «С чего начать»? Все шаги по-прежнему доступны в меню слева.',
+    doneTitle: 'Всё готово!',
+    doneText: 'Меню работает, заказы приходят. Этот блок можно скрыть.',
+    steps: {
+      menu: { title: 'Добавьте меню', text: 'Создайте категорию и добавьте первые блюда с ценами и фото.', action: 'Открыть меню' },
+      tables: { title: 'Добавьте столы', text: 'У каждого стола свой QR-код — сразу видно, откуда пришёл заказ.', action: 'Добавить столы' },
+      qr: { title: 'Распечатайте QR-коды', text: 'Скачайте или распечатайте коды и поставьте по одному на каждый стол.', action: 'QR-коды' },
+      order: { title: 'Сделайте тестовый заказ', text: 'Откройте меню стола на телефоне и закажите что-нибудь. Заказ появится в «Заказах».', action: 'Открыть меню стола' },
+    },
+  },
+  hy: {
+    title: 'Պատրաստեք ձեր ռեստորանը',
+    subtitle: 'Չորս քայլ մինչև առաջին QR պատվերը։',
+    progress: 'Արված է {done}-ը {total}-ից',
+    hide: 'Թաքցնել',
+    hideConfirm: 'Թաքցնե՞լ «Ինչից սկսել» ցանկը։ Բոլոր քայլերը հասանելի են ձախ կողմի մենյուից։',
+    doneTitle: 'Ամեն ինչ պատրաստ է։',
+    doneText: 'Մենյուն աշխատում է, և պատվերներն արդեն գալիս են։ Այս բաժինը կարող եք թաքցնել։',
+    steps: {
+      menu: { title: 'Ավելացրեք մենյուն', text: 'Ստեղծեք կատեգորիա և ավելացրեք առաջին ուտեստները՝ գներով և լուսանկարներով։', action: 'Բացել մենյուն' },
+      tables: { title: 'Ավելացրեք սեղանները', text: 'Յուրաքանչյուր սեղան ունի իր QR կոդը, այնպես որ կիմանաք՝ որտեղից է եկել պատվերը։', action: 'Ավելացնել սեղաններ' },
+      qr: { title: 'Տպեք QR կոդերը', text: 'Ներբեռնեք կամ տպեք կոդերը և դրեք յուրաքանչյուր սեղանին։', action: 'QR կոդեր' },
+      order: { title: 'Կատարեք փորձնական պատվեր', text: 'Բացեք սեղանի մենյուն հեռախոսով և պատվիրեք որևէ բան։ Այն կհայտնվի «Պատվերներ» էջում։', action: 'Բացել սեղանի մենյուն' },
+    },
+  },
+}

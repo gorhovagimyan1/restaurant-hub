@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\Dashboard\EmployeeController;
 use App\Http\Controllers\Api\Dashboard\MenuThemeController;
 use App\Http\Controllers\Api\Dashboard\OrderController;
 use App\Http\Controllers\Api\Dashboard\OrderItemController;
+use App\Http\Controllers\Api\Dashboard\OnboardingController;
 use App\Http\Controllers\Api\Dashboard\OverviewController;
 use App\Http\Controllers\Api\Dashboard\ProductController;
 use App\Http\Controllers\Api\Dashboard\ProductImageController;
@@ -137,7 +138,14 @@ Route::prefix('dashboard')->middleware(['auth:sanctum', 'verified.email', 'subsc
     // At-a-glance overview (owners/managers with reporting access).
     Route::middleware('can:reports.view')->group(function () {
         Route::get('overview', [OverviewController::class, 'index']);
+        // Getting-started checklist shown on the overview.
+        Route::get('onboarding', [OnboardingController::class, 'show']);
+        Route::post('onboarding/dismissed', [OnboardingController::class, 'mark'])->defaults('step', 'dismissed');
     });
+
+    // Downloading or printing a table's QR code ticks off that checklist step
+    // (whoever manages tables does this, so it isn't tied to reports access).
+    Route::post('onboarding/qr_printed', [OnboardingController::class, 'mark'])->defaults('step', 'qr_printed');
 
     // Restaurant profile & opening hours (owners/managers).
     Route::middleware('can:restaurant.manage')->group(function () {
