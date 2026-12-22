@@ -83,6 +83,14 @@ http.interceptors.response.use(
       }
     }
 
+    // The restaurant was suspended by the platform: sign out, and say why on
+    // the login screen.
+    if (status === 403 && error?.response?.data?.errors?.code === 'restaurant_suspended') {
+      localStorage.removeItem(TOKEN_KEY)
+      const { default: router } = await import('@/router')
+      router.push({ name: 'login', query: { reason: 'suspended' } })
+    }
+
     // Payment Required: every gated dashboard endpoint answers this once the
     // trial runs out, so catching it here means no screen has to check.
     if (status === 402) {

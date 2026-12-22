@@ -14,6 +14,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Demo accounts all share the password "password": never on a real site.
+        if (app()->environment('production', 'staging')) {
+            $this->command?->error('Demo data is for local development only; refusing to seed '.app()->environment().'.');
+
+            return;
+        }
+
         $this->call(RolesAndPermissionsSeeder::class);
         $this->call(PlansSeeder::class);
 

@@ -14,7 +14,9 @@ use App\Models\RestaurantSettings;
 use App\Models\TableQrCode;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
 class ProductReviewTest extends TestCase
@@ -34,6 +36,9 @@ class ProductReviewTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // These tests place many orders on one table within a second.
+        RateLimiter::for('guest-action', fn () => Limit::none());
 
         $this->seed(RolesAndPermissionsSeeder::class);
 

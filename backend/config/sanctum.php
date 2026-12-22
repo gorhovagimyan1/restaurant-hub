@@ -50,7 +50,9 @@ return [
     |
     */
 
-    'expiration' => null,
+    // A sign-in lasts 30 days, then the person logs in again: a token that
+    // leaks (an old phone, a shared computer) stops working on its own.
+    'expiration' => (int) env('SANCTUM_EXPIRATION', 60 * 24 * 30) ?: null,
 
     /*
     |--------------------------------------------------------------------------

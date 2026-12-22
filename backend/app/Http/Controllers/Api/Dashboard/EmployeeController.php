@@ -47,6 +47,7 @@ class EmployeeController extends Controller
     {
         $restaurant = $this->currentRestaurant($request);
         $data = $request->validated();
+        $this->guardManagerRole($request, $data['role']);
 
         $employee = DB::transaction(function () use ($restaurant, $data) {
             $employee = User::create([
@@ -87,6 +88,7 @@ class EmployeeController extends Controller
         $this->guardEmployee($request, $restaurant, $employee);
 
         $data = $request->validated();
+        $this->guardManagerRole($request, $data['role']);
 
         DB::transaction(function () use ($restaurant, $employee, $data) {
             $employee->syncRoles([$data['role']]);
@@ -152,5 +154,30 @@ class EmployeeController extends Controller
             403,
             'Owners cannot be managed through employee management.',
         );
+
+        // Managers answer to the owner: a manager can't demote, deactivate or
+        // remove another manager.
+        abort_if(
+            $employee->hasRole(Role::RestaurantManager->value) && ! $this->actsAsOwner($request),
+            403,
+            'Only the owner can manage managers.',
+        );
+    }
+
+    /**
+     * Only the owner may make someone a manager.
+     */
+    private function guardManagerRole(Request $request, string $role): void
+    {
+        abort_if(
+            $role === Role::RestaurantManager->value && ! $this->actsAsOwner($request),
+            403,
+            'Only the owner can manage managers.',
+        );
+    }
+
+    private function actsAsOwner(Request $request): bool
+    {
+        return $request->user()->hasAnyRole([Role::RestaurantOwner->value, Role::SuperAdmin->value]);
     }
 }

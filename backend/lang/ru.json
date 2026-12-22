@@ -165,5 +165,10 @@
     "Something went wrong on our side. Please try again in a moment.": "Что-то пошло не так на нашей стороне. Попробуйте ещё раз через минуту.",
     "Example menu added.": "Пример меню добавлен.",
     "Example menu removed.": "Пример меню удалён.",
-    "The example menu is already in your menu.": "Пример меню уже есть в вашем меню."
+    "The example menu is already in your menu.": "Пример меню уже есть в вашем меню.",
+    "Too many attempts. Please wait a minute and try again.": "Слишком много попыток. Подождите минуту и попробуйте снова.",
+    "The restaurant is closed right now, so it cannot take orders.": "Ресторан сейчас закрыт и не принимает заказы.",
+    "This restaurant has been suspended. Please contact support.": "Этот ресторан приостановлен. Пожалуйста, свяжитесь со службой поддержки.",
+    "Only the owner can manage managers.": "Управлять менеджерами может только владелец.",
+    "This password reset link is invalid or has expired.": "Эта ссылка для сброса пароля недействительна или устарела."
 }

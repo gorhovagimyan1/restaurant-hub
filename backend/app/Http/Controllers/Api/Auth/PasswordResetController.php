@@ -57,7 +57,9 @@ class PasswordResetController extends Controller
 
         if ($status !== Password::PasswordReset) {
             return ApiResponse::validationError(
-                ['email' => [__($status)]],
+                // One message whether the address has no account or the link
+                // is wrong/expired, so this can't be used to probe for accounts.
+                ['email' => [__('This password reset link is invalid or has expired.')]],
                 'Unable to reset password.'
             );
         }

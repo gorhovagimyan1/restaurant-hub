@@ -42,14 +42,27 @@ class OrderController extends Controller
             'This restaurant is not accepting online orders right now.',
         );
 
+        // Outside opening hours the kitchen isn't there to see the order. Only
+        // enforced once the owner has set hours (no hours = no schedule yet).
+        abort_if(
+            $restaurant->businessHours()->exists() && ! $restaurant->isOpen(),
+            422,
+            'The restaurant is closed right now, so it cannot take orders.',
+        );
+
         // Orders must belong to the open dining session started by scanning the
         // QR. Rejects orders once the bill is settled (session closed).
         $session = $this->requireOpenSession($table, $request->validated('session_token'));
 
-        // Only this restaurant's available products can be ordered.
+        // Only products the guest can see on the menu: this restaurant's, in a
+        // visible category of an active menu (hidden ones stay unorderable even
+        // if someone sends their id).
         $requested = collect($request->validated('items'));
         $products = Product::query()
             ->where('restaurant_id', $restaurant->id)
+            ->whereHas('category', fn ($q) => $q
+                ->where('is_active', true)
+                ->whereHas('menu', fn ($m) => $m->where('is_active', true)))
             ->whereIn('id', $requested->pluck('product_id'))
             ->with('category')
             ->get()

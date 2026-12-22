@@ -48,19 +48,19 @@ Route::prefix('public')->group(function () {
 
     // QR flow: resolve a scanned table token, open the visit's dining session,
     // then place a guest order for it.
-    Route::get('tables/{tableQrCode}', [PublicTableController::class, 'show']);
-    Route::post('tables/{tableQrCode}/session', [PublicTableController::class, 'openSession']);
-    Route::post('tables/{tableQrCode}/orders', [PublicOrderController::class, 'store']);
+    Route::get('tables/{tableQrCode}', [PublicTableController::class, 'show'])->middleware('throttle:guest');
+    Route::post('tables/{tableQrCode}/session', [PublicTableController::class, 'openSession'])->middleware('throttle:guest-action');
+    Route::post('tables/{tableQrCode}/orders', [PublicOrderController::class, 'store'])->middleware('throttle:guest-action');
 
     // Live progress of the guest's own orders (polled by the tracking screen).
-    Route::get('tables/{tableQrCode}/orders', [PublicTableController::class, 'orders']);
+    Route::get('tables/{tableQrCode}/orders', [PublicTableController::class, 'orders'])->middleware('throttle:guest');
 
     // The table's running bill (all orders this visit) + "request bill" signal.
-    Route::get('tables/{tableQrCode}/bill', [PublicTableController::class, 'bill']);
-    Route::post('tables/{tableQrCode}/bill/request', [PublicTableController::class, 'requestBill']);
+    Route::get('tables/{tableQrCode}/bill', [PublicTableController::class, 'bill'])->middleware('throttle:guest');
+    Route::post('tables/{tableQrCode}/bill/request', [PublicTableController::class, 'requestBill'])->middleware('throttle:guest-action');
 
     // Call a waiter over to the table.
-    Route::post('tables/{tableQrCode}/call-waiter', [PublicTableController::class, 'callWaiter']);
+    Route::post('tables/{tableQrCode}/call-waiter', [PublicTableController::class, 'callWaiter'])->middleware('throttle:guest-action');
 
     // Rate dishes that were served this visit (one review per ordered line).
     Route::get('tables/{tableQrCode}/reviews/pending', [PublicReviewController::class, 'pending'])->middleware('throttle:60,1');
@@ -74,12 +74,12 @@ Route::prefix('public')->group(function () {
 Route::post('webhooks/stripe', [StripeWebhookController::class, 'handle'])->middleware('billing');
 
 Route::prefix('auth')->group(function () {
-    Route::post('register', [AuthController::class, 'register']);
-    Route::post('login', [AuthController::class, 'login']);
+    Route::post('register', [AuthController::class, 'register'])->middleware('throttle:register');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
 
     // Guest password recovery.
-    Route::post('forgot-password', [PasswordResetController::class, 'forgot']);
-    Route::post('reset-password', [PasswordResetController::class, 'reset']);
+    Route::post('forgot-password', [PasswordResetController::class, 'forgot'])->middleware('throttle:password');
+    Route::post('reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:password');
 
     // The link in the "confirm your email" message. Signed, so it needs no
     // session: it works on whichever device the email is opened.
@@ -105,7 +105,7 @@ Route::prefix('auth')->group(function () {
  * Authenticated restaurant-owner dashboard: menu management scoped to the
  * user's own restaurant.
  */
-Route::prefix('dashboard')->middleware(['auth:sanctum', 'verified.email'])->group(function () {
+Route::prefix('dashboard')->middleware(['auth:sanctum', 'verified.email', 'restaurant.active'])->group(function () {
     /*
      * Billing sits OUTSIDE the `subscribed` gate below — an owner whose trial
      * has run out must still be able to see the plans and pay for one.
@@ -134,7 +134,7 @@ Route::prefix('dashboard')->middleware(['auth:sanctum', 'verified.email'])->grou
  * or subscription: lapse, and these answer 402 while the public customer
  * endpoints above keep serving diners.
  */
-Route::prefix('dashboard')->middleware(['auth:sanctum', 'verified.email', 'subscribed'])->group(function () {
+Route::prefix('dashboard')->middleware(['auth:sanctum', 'verified.email', 'restaurant.active', 'subscribed'])->group(function () {
     // At-a-glance overview (owners/managers with reporting access).
     Route::middleware('can:reports.view')->group(function () {
         Route::get('overview', [OverviewController::class, 'index']);

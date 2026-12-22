@@ -18,7 +18,7 @@ class ProfileController extends Controller
     public function update(UpdateProfileRequest $request): JsonResponse
     {
         $user = $request->user();
-        $user->fill($request->validated());
+        $user->fill($request->safe()->except('current_password'));
 
         // A new address has to be confirmed again, like at sign-up.
         $mustReverify = $user->isDirty('email') && config('auth.verification.required');
