@@ -17,7 +17,6 @@ import {
   Settings,
   ExternalLink,
   UtensilsCrossed,
-  CircleUserRound,
   LogOut,
   Menu as MenuIcon,
   X,
@@ -92,9 +91,10 @@ const currentLabel = computed(() => {
   return t('shell.dashboard')
 })
 
-const linkClass =
-  'group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-ink-600 transition hover:bg-canvas hover:text-ink-900'
-const activeClass = 'bg-brand-50/80 text-brand-700 font-semibold'
+// Each link: an icon tile + label; the active one gets a soft brand pill,
+// a tinted tile and a small accent bar on the left (see .nav-link in CSS).
+const linkClass = 'nav-link group'
+const activeClass = 'nav-link-active'
 
 onMounted(async () => {
   if (!user.value) {
@@ -145,14 +145,14 @@ async function logout() {
 
     <!-- Sidebar: static on desktop, slide-in drawer on mobile -->
     <aside
-      class="fixed inset-y-0 left-0 z-50 flex w-[17rem] shrink-0 flex-col border-r border-hairline bg-surface transition-transform duration-200 sm:static sm:z-auto sm:translate-x-0"
+      class="fixed inset-y-0 left-0 z-50 flex w-[17rem] shrink-0 flex-col border-r border-hairline bg-gradient-to-b from-surface via-surface to-brand-50/40 transition-transform duration-200 sm:sticky sm:top-0 sm:z-auto sm:h-screen sm:translate-x-0"
       :class="navOpen ? 'translate-x-0 shadow-pop' : '-translate-x-full'"
     >
       <div class="flex items-center gap-1 px-3 py-4">
         <!-- The brand block doubles as the way home, as it does on most apps. -->
         <RouterLink
           :to="{ name: 'dashboard-overview' }"
-          class="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-1.5 transition hover:bg-canvas"
+          class="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-hairline bg-surface px-3 py-2.5 shadow-[0_1px_2px_rgb(16_21_28/0.04)] transition hover:border-brand-200 hover:shadow-[0_6px_18px_-10px_rgb(5_150_105/0.45)]"
           :title="t('shell.goOverview', { name: restaurant?.name || t('auth.brand') })"
         >
           <span
@@ -178,8 +178,8 @@ async function logout() {
 
       <nav class="flex-1 overflow-y-auto px-3 pb-3">
         <div v-for="section in sections" :key="section.label" class="mb-5 last:mb-0">
-          <p class="eyebrow px-3 pb-1.5">{{ section.label }}</p>
-          <div class="space-y-0.5">
+          <p class="px-3 pb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-ink-400">{{ section.label }}</p>
+          <div class="space-y-1">
             <RouterLink
               v-for="item in section.items"
               :key="item.name"
@@ -188,8 +188,10 @@ async function logout() {
               :active-class="item.exact ? undefined : activeClass"
               :exact-active-class="item.exact ? activeClass : undefined"
             >
-              <component :is="item.icon" :size="17" class="shrink-0" />
-              {{ item.label }}
+              <span class="nav-icon">
+                <component :is="item.icon" :size="16" :stroke-width="2" />
+              </span>
+              <span class="truncate">{{ item.label }}</span>
             </RouterLink>
           </div>
         </div>
@@ -198,23 +200,38 @@ async function logout() {
           <a
             :href="restaurant ? `/r/${restaurant.slug}` : '/'"
             target="_blank"
-            class="flex items-center justify-between gap-2 rounded-xl border border-dashed border-hairline-strong px-3 py-2.5 text-sm font-medium text-ink-500 transition hover:border-brand-300 hover:text-brand-700"
+            class="group flex items-center justify-between gap-2 rounded-2xl bg-gradient-to-br from-brand-500 to-accent-500 px-4 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgb(5_150_105/0.9)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-12px_rgb(5_150_105/0.9)]"
           >
             {{ t('shell.viewMenu') }}
-            <ExternalLink :size="15" class="shrink-0" />
+            <ExternalLink :size="15" class="shrink-0 opacity-80 transition group-hover:opacity-100" />
           </a>
         </div>
       </nav>
 
-      <div class="border-t border-hairline p-3">
-        <RouterLink :to="{ name: 'profile' }" :class="[linkClass, 'gap-3']">
-          <CircleUserRound :size="17" class="shrink-0" />
-          <span class="min-w-0 flex-1 truncate">{{ user?.full_name || t('shell.myProfile') }}</span>
-        </RouterLink>
-        <button :class="[linkClass, 'mt-0.5 w-full text-left']" @click="logout">
-          <LogOut :size="17" class="shrink-0" />
-          {{ t('shell.signOut') }}
-        </button>
+      <div class="p-3">
+        <div class="flex items-center gap-2 rounded-2xl border border-hairline bg-surface p-2 shadow-[0_1px_2px_rgb(16_21_28/0.04)]">
+          <RouterLink
+            :to="{ name: 'profile' }"
+            class="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-1.5 py-1 transition hover:bg-canvas"
+            :title="t('shell.myProfile')"
+          >
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-ink-700 to-ink-900 text-sm font-semibold text-white">
+              {{ (user?.full_name || '?').charAt(0).toUpperCase() }}
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-sm font-semibold text-ink-900">{{ user?.full_name || t('shell.myProfile') }}</span>
+              <span class="block truncate text-xs text-ink-400">{{ user?.email }}</span>
+            </span>
+          </RouterLink>
+          <button
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-ink-400 transition hover:bg-red-50 hover:text-red-600"
+            :title="t('shell.signOut')"
+            :aria-label="t('shell.signOut')"
+            @click="logout"
+          >
+            <LogOut :size="17" />
+          </button>
+        </div>
       </div>
     </aside>
 
