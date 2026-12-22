@@ -11,11 +11,14 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      // Root: continue an active dining session, otherwise ask for a scan.
+      // Root: a diner with an active table session goes back to that menu;
+      // everyone else gets the public homepage.
       path: '/',
-      redirect: () => {
+      name: 'home',
+      component: () => import('@/views/LandingView.vue'),
+      beforeEnter: () => {
         const slug = activeDiningSlug()
-        return slug ? `/r/${slug}` : { name: 'scan-required' }
+        return slug ? `/r/${slug}` : true
       },
     },
     {
