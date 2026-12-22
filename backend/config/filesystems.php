@@ -28,6 +28,9 @@ return [
     |
     */
 
+    // Days of nightly database exports to keep on the backups disk.
+    'backup_keep_days' => (int) env('BACKUP_KEEP_DAYS', 30),
+
     'disks' => [
 
         'local' => [
@@ -44,6 +47,27 @@ return [
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
+            'report' => false,
+        ],
+
+        // Nightly database exports (app:backup-database). On Railway this is a
+        // bucket in the same project (BACKUP_* from `railway bucket
+        // credentials`); without one, files stay in storage/app/backups.
+        'backups' => env('BACKUP_BUCKET') ? [
+            'driver' => 's3',
+            'key' => env('BACKUP_ACCESS_KEY_ID'),
+            'secret' => env('BACKUP_SECRET_ACCESS_KEY'),
+            'region' => env('BACKUP_REGION', 'auto'),
+            'bucket' => env('BACKUP_BUCKET'),
+            'endpoint' => env('BACKUP_ENDPOINT'),
+            'use_path_style_endpoint' => (bool) env('BACKUP_PATH_STYLE', false),
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => false,
+        ] : [
+            'driver' => 'local',
+            'root' => storage_path('app/backups'),
+            'throw' => true,
             'report' => false,
         ],
 
