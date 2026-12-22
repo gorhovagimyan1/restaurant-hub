@@ -10,6 +10,7 @@ import AppImage from '@/components/ui/AppImage.vue'
 import CategoryFormModal from '@/components/dashboard/CategoryFormModal.vue'
 import ProductFormModal from '@/components/dashboard/ProductFormModal.vue'
 import StockModal from '@/components/dashboard/StockModal.vue'
+import SampleMenuPanel from '@/components/dashboard/SampleMenuPanel.vue'
 
 const { t } = useI18n()
 const dialog = useDialog()
@@ -21,6 +22,7 @@ const {
   selectedCategoryId,
   selectedCategory,
   loadingProducts,
+  loadingCategories,
 } = storeToRefs(dashboard)
 
 const categoryModal = ref(null) // null | { category }
@@ -66,6 +68,8 @@ async function toggleAvailability(product) {
         <Boxes :size="16" /> {{ t('menuManager.updateStock') }}
       </button>
     </div>
+
+    <SampleMenuPanel :empty="!!restaurant && !loadingCategories && !categories.length" />
 
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-[280px_1fr]">
       <!-- Categories -->

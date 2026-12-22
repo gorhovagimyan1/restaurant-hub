@@ -135,4 +135,76 @@ class OnboardingTest extends TestCase
         $this->actingAs($stranger)->getJson('/api/dashboard/onboarding')->assertOk()
             ->assertJsonPath('data.dismissed', false);
     }
+
+    public function test_an_example_menu_can_be_added_in_three_languages(): void
+    {
+        $this->restaurant->update(['currency' => 'AMD']);
+
+        $this->actingAs($this->owner)->postJson('/api/dashboard/onboarding/sample-menu')
+            ->assertCreated()
+            ->assertJsonPath('data.steps.menu', true)
+            ->assertJsonPath('data.has_sample_menu', true);
+
+        $this->assertSame(6, $this->restaurant->categories()->count());
+        $this->assertSame(12, $this->restaurant->products()->where('is_available', true)->count());
+
+        $fries = $this->restaurant->products()->where('name', 'Truffle Fries')->sole();
+        $this->assertEquals(2200, $fries->price);
+        $this->assertNotEmpty($fries->translations['ru']['name']);
+        $this->assertNotEmpty($fries->translations['hy']['name']);
+        $this->assertNotNull($fries->images()->first());
+
+        // Drinks go to the bar screen, food to the kitchen.
+        $this->assertSame('bar', $this->restaurant->categories()->where('name', 'Hot Drinks')->sole()->prep_station->value);
+        $this->assertSame('kitchen', $this->restaurant->categories()->where('name', 'Starters')->sole()->prep_station->value);
+    }
+
+    public function test_example_prices_follow_the_restaurants_currency(): void
+    {
+        $this->restaurant->update(['currency' => 'USD']);
+
+        $this->actingAs($this->owner)->postJson('/api/dashboard/onboarding/sample-menu')->assertCreated();
+
+        // 2200 AMD is about 5.64 USD: shown as 5.50.
+        $this->assertEquals(5.5, $this->restaurant->products()->where('name', 'Truffle Fries')->sole()->price);
+    }
+
+    public function test_the_example_menu_is_added_once(): void
+    {
+        $this->actingAs($this->owner)->postJson('/api/dashboard/onboarding/sample-menu')->assertCreated();
+        $this->actingAs($this->owner)->postJson('/api/dashboard/onboarding/sample-menu')->assertStatus(409);
+
+        $this->assertSame(12, $this->restaurant->products()->count());
+    }
+
+    public function test_removing_the_example_menu_keeps_the_owners_own_dishes_and_past_orders(): void
+    {
+        $own = $this->product();
+        $this->actingAs($this->owner)->postJson('/api/dashboard/onboarding/sample-menu')->assertCreated();
+
+        $sampleDish = $this->restaurant->products()->where('name', 'Tiramisu')->sole();
+        $table = $this->table();
+        $order = $this->restaurant->orders()->create([
+            'restaurant_table_id' => $table->id,
+            'status' => OrderStatus::Completed->value,
+            'subtotal' => 2700, 'tax' => 0, 'service_charge' => 0, 'total' => 2700,
+        ]);
+        $order->items()->create([
+            'product_id' => $sampleDish->id, 'product_name' => 'Tiramisu',
+            'quantity' => 1, 'unit_price' => 2700, 'total_price' => 2700,
+        ]);
+
+        $this->actingAs($this->owner)->deleteJson('/api/dashboard/onboarding/sample-menu')->assertOk()
+            ->assertJsonPath('data.has_sample_menu', false);
+
+        $this->assertSame([$own->id], $this->restaurant->products()->pluck('id')->all());
+        $this->assertSame(1, $order->items()->count());
+    }
+
+    public function test_staff_without_menu_rights_cannot_add_the_example_menu(): void
+    {
+        $waiter = $this->member(Role::Waiter);
+
+        $this->actingAs($waiter)->postJson('/api/dashboard/onboarding/sample-menu')->assertForbidden();
+    }
 }

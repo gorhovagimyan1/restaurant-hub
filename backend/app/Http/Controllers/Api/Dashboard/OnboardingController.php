@@ -9,6 +9,7 @@ use App\Http\Controllers\Concerns\ResolvesRestaurant;
 use App\Http\Controllers\Controller;
 use App\Models\Restaurant;
 use App\Models\RestaurantSettings;
+use App\Services\Onboarding\SampleMenu;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -49,6 +50,36 @@ class OnboardingController extends Controller
     }
 
     /**
+     * Fill the menu with example categories and dishes to try things out.
+     */
+    public function addSampleMenu(Request $request, SampleMenu $sample): JsonResponse
+    {
+        $restaurant = $this->currentRestaurant($request);
+        $settings = $this->settingsFor($restaurant);
+
+        if ($sample->exists($settings)) {
+            return ApiResponse::error('The example menu is already in your menu.', [], 409);
+        }
+
+        $sample->add($restaurant, $settings);
+
+        return ApiResponse::success($this->state($restaurant, $settings->refresh()), 'Example menu added.', 201);
+    }
+
+    /**
+     * Remove exactly the example categories and dishes, nothing the owner made.
+     */
+    public function removeSampleMenu(Request $request, SampleMenu $sample): JsonResponse
+    {
+        $restaurant = $this->currentRestaurant($request);
+        $settings = $this->settingsFor($restaurant);
+
+        $sample->remove($restaurant, $settings);
+
+        return ApiResponse::success($this->state($restaurant, $settings->refresh()), 'Example menu removed.');
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function state(Restaurant $restaurant, RestaurantSettings $settings): array
@@ -73,6 +104,7 @@ class OnboardingController extends Controller
             'dismissed' => isset($onboarding['dismissed_at']),
             // Where "place a test order" sends the owner: their first table's menu.
             'test_table_token' => $firstTable?->qrCode?->token,
+            'has_sample_menu' => ! empty($onboarding['sample_category_ids'] ?? []),
         ];
     }
 

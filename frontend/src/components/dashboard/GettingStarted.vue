@@ -1,14 +1,19 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ArrowRight, Check, ChefHat, PartyPopper, QrCode, Rocket, Smartphone, UtensilsCrossed, X } from 'lucide-vue-next'
-import { getOnboarding, markOnboarding } from '@/services/dashboard'
+import { ArrowRight, Check, ChefHat, PartyPopper, QrCode, Rocket, Smartphone, Sparkles, UtensilsCrossed, X } from 'lucide-vue-next'
+import { getOnboarding, markOnboarding, addSampleMenu } from '@/services/dashboard'
+import { useDashboardStore } from '@/stores/dashboard'
+import { useToast } from '@/composables/useToast'
 import { useDialog } from '@/composables/useDialog'
 
 // "Get your restaurant ready" on the overview: four steps that tick
 // themselves off from the restaurant's data, until the owner hides it.
 const { t } = useI18n()
 const { confirm } = useDialog()
+const toast = useToast()
+const dashboard = useDashboardStore()
+const addingSample = ref(false)
 
 const state = ref(null)
 const hiding = ref(false)
@@ -51,6 +56,20 @@ async function hide() {
     /* the global error note explains it */
   } finally {
     hiding.value = false
+  }
+}
+
+// Step 1 shortcut: fill the menu with the example dishes.
+async function useSample() {
+  addingSample.value = true
+  try {
+    state.value = await addSampleMenu()
+    dashboard.resetMenu() // the menu page loads the new categories fresh
+    toast.success(t('onboarding.sample.added'))
+  } catch (err) {
+    toast.error(err?.response?.data?.message || t('errors.unexpected'))
+  } finally {
+    addingSample.value = false
   }
 }
 
@@ -119,6 +138,15 @@ defineExpose({ reload: load })
               {{ t(`onboarding.steps.${step.key}.title`) }}
             </p>
             <p v-if="!step.done" class="mt-0.5 text-sm text-ink-500">{{ t(`onboarding.steps.${step.key}.text`) }}</p>
+            <button
+              v-if="step.key === 'menu' && !step.done"
+              type="button"
+              class="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800 disabled:opacity-60"
+              :disabled="addingSample"
+              @click="useSample"
+            >
+              <Sparkles :size="15" /> {{ addingSample ? t('onboarding.sample.adding') : t('onboarding.sample.use') }}
+            </button>
           </div>
           <template v-if="!step.done">
             <a
