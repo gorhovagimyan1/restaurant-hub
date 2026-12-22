@@ -8,11 +8,13 @@ import { formatPrice } from '@/utils/format'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import AppCard from '@/components/ui/AppCard.vue'
 import StatCard from '@/components/ui/StatCard.vue'
+import GettingStarted from '@/components/dashboard/GettingStarted.vue'
 
 const router = useRouter()
 const { t, locale } = useI18n()
 
 const data = ref(null)
+const gettingStarted = ref(null)
 const loading = ref(true)
 const error = ref(null)
 
@@ -61,6 +63,7 @@ function timeAgo(iso) {
 async function load() {
   loading.value = true
   error.value = null
+  if (data.value) gettingStarted.value?.reload() // a manual refresh; on first load it fetches itself
   try {
     data.value = await getOverview()
   } catch (err) {
@@ -94,6 +97,8 @@ onMounted(load)
         </button>
       </template>
     </PageHeader>
+
+    <GettingStarted ref="gettingStarted" class="mb-5" />
 
     <p v-if="error" class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">{{ error }}</p>
 

@@ -27,6 +27,7 @@ class RestaurantSettings extends Model
         'enable_bill_request',
         'auto_accept_orders',
         'menu_theme',
+        'onboarding',
     ];
 
     /**
@@ -37,6 +38,7 @@ class RestaurantSettings extends Model
         return [
             'tax_percentage' => 'decimal:2',
             'service_charge' => 'decimal:2',
+            'onboarding' => 'array',
             'allow_guest_orders' => 'boolean',
             'require_table_selection' => 'boolean',
             'enable_waiter_call' => 'boolean',

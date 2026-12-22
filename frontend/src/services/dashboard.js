@@ -179,3 +179,15 @@ export async function getReviews(params = {}) {
 export async function deleteReview(id) {
   await http.delete(`/dashboard/reviews/${id}`)
 }
+
+// Getting-started checklist on the overview.
+export async function getOnboarding() {
+  const { data } = await http.get('/dashboard/onboarding')
+  return data.data
+}
+
+// step: 'qr_printed' | 'dismissed'
+export async function markOnboarding(step) {
+  const { data } = await http.post(`/dashboard/onboarding/${step}`)
+  return data.data
+}
