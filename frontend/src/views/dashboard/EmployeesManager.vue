@@ -27,9 +27,17 @@ const form = ref({ first_name: '', last_name: '', email: '', phone: '', role: 'w
 const inviting = ref(false)
 const formErrors = ref({})
 
-// Rows the current user may edit: never yourself, never an owner.
+// Only the owner hands out (or takes away) the manager role.
+const actsAsOwner = computed(() => auth.hasRole('restaurant-owner') || auth.hasRole('super-admin'))
+const roleOptions = computed(() =>
+  actsAsOwner.value ? ASSIGNABLE_ROLES : ASSIGNABLE_ROLES.filter((r) => r.value !== 'restaurant-manager'),
+)
+
+// Rows the current user may edit: never yourself, never an owner, and a
+// fellow manager only when you are the owner.
 function isManageable(employee) {
-  return employee.email !== user.value?.email && employee.role !== 'restaurant-owner'
+  if (employee.email === user.value?.email || employee.role === 'restaurant-owner') return false
+  return employee.role !== 'restaurant-manager' || actsAsOwner.value
 }
 
 const staffCount = computed(() => employees.value.length)
@@ -174,7 +182,7 @@ onMounted(load)
             v-model="form.role"
             class="field field-select mt-1 w-full"
           >
-            <option v-for="r in ASSIGNABLE_ROLES" :key="r.value" :value="r.value">
+            <option v-for="r in roleOptions" :key="r.value" :value="r.value">
               {{ r.label }}
             </option>
           </select>
@@ -245,7 +253,7 @@ onMounted(load)
               class="field field-select-sm py-1 pl-2.5 text-xs"
               @change="changeRole(employee, $event.target.value)"
             >
-              <option v-for="r in ASSIGNABLE_ROLES" :key="r.value" :value="r.value">
+              <option v-for="r in roleOptions" :key="r.value" :value="r.value">
                 {{ r.label }}
               </option>
             </select>

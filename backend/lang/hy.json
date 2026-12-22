@@ -165,5 +165,10 @@
     "Something went wrong on our side. Please try again in a moment.": "Մեր կողմից ինչ-որ բան սխալ գնաց։ Խնդրում ենք կրկին փորձել մի փոքր ուշ։",
     "Example menu added.": "Օրինակ մենյուն ավելացվեց։",
     "Example menu removed.": "Օրինակ մենյուն հեռացվեց։",
-    "The example menu is already in your menu.": "Օրինակ մենյուն արդեն ձեր մենյուում է։"
+    "The example menu is already in your menu.": "Օրինակ մենյուն արդեն ձեր մենյուում է։",
+    "Too many attempts. Please wait a minute and try again.": "Չափազանց շատ փորձեր։ Սպասեք մեկ րոպե և նորից փորձեք։",
+    "The restaurant is closed right now, so it cannot take orders.": "Ռեստորանը հիմա փակ է և պատվերներ չի ընդունում։",
+    "This restaurant has been suspended. Please contact support.": "Այս ռեստորանը կասեցված է։ Խնդրում ենք կապվել աջակցման ծառայության հետ։",
+    "Only the owner can manage managers.": "Մենեջերներին կարող է կառավարել միայն սեփականատերը։",
+    "This password reset link is invalid or has expired.": "Գաղտնաբառի վերականգնման այս հղումն անվավեր է կամ ժամկետանց։"
 }

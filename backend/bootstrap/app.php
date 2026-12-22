@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Sentry\Laravel\Integration;
@@ -26,12 +27,14 @@ return Application::configure(basePath: dirname(__DIR__))
     // behind the same token + subscription gates as the dashboard it feeds.
     ->withBroadcasting(
         __DIR__.'/../routes/channels.php',
-        ['prefix' => 'api', 'middleware' => ['api', 'auth:sanctum', 'verified.email', 'subscribed']],
+        ['prefix' => 'api', 'middleware' => ['api', 'auth:sanctum', 'verified.email', 'restaurant.active', 'subscribed']],
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Railway (and any hosting) terminates TLS at its proxy; trust it so
         // generated URLs use https and the real client IP.
         $middleware->trustProxies(at: '*');
+        // ...with the visitor's address taken from Railway's X-Real-Ip.
+        $middleware->prepend(\App\Http\Middleware\UseRailwayClientIp::class);
 
         // Answer in the visitor's language (Accept-Language: en | ru | hy).
         $middleware->api(prepend: [
@@ -42,6 +45,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'super-admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
             'subscribed' => \App\Http\Middleware\EnsureSubscribed::class,
             'verified.email' => \App\Http\Middleware\EnsureEmailVerified::class,
+            'restaurant.active' => \App\Http\Middleware\EnsureRestaurantActive::class,
             'billing' => \App\Http\Middleware\EnsureBillingEnabled::class,
         ]);
     })
@@ -69,6 +73,13 @@ return Application::configure(basePath: dirname(__DIR__))
                 $e instanceof AuthorizationException => ApiResponse::forbidden(),
                 $e instanceof ModelNotFoundException,
                 $e instanceof NotFoundHttpException => ApiResponse::notFound(),
+                // Rate limits (throttle:*): a readable, translated message
+                // with the Retry-After header the limiter computed.
+                $e instanceof ThrottleRequestsException => ApiResponse::error(
+                    __('Too many attempts. Please wait a minute and try again.'),
+                    [],
+                    Response::HTTP_TOO_MANY_REQUESTS
+                )->withHeaders($e->getHeaders()),
                 $e instanceof HttpExceptionInterface => ApiResponse::error(
                     $e->getMessage() ?: 'HTTP error.',
                     [],

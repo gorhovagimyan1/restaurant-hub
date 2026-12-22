@@ -117,6 +117,7 @@ class EmailVerificationTest extends TestCase
             'first_name' => $user->first_name,
             'last_name' => $user->last_name,
             'email' => 'new-address@example.test',
+            'current_password' => 'password',
         ])->assertOk()->assertJsonPath('data.email_verified', false);
 
         Notification::assertSentTo($user, VerifyEmailNotification::class);

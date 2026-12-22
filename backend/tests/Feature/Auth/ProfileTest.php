@@ -34,6 +34,7 @@ class ProfileTest extends TestCase
             'last_name' => 'Person',
             'email' => 'new.person@example.test',
             'phone' => '+37411223344',
+            'current_password' => 'password',
         ])->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.first_name', 'New')

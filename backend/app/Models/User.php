@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\Role;
 use App\Notifications\ResetPasswordNotification;
 use App\Notifications\VerifyEmailNotification;
 use App\Traits\HasUuid;
@@ -76,18 +75,13 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * The restaurant this user works in: the one they belong to, or for a
-     * platform super-admin (who belongs to none) the first restaurant.
+     * The restaurant this user works in (none for a platform super-admin).
      */
     public function currentRestaurant(): ?Restaurant
     {
-        $restaurant = $this->restaurants()->first();
-
-        if ($restaurant === null && $this->hasRole(Role::SuperAdmin->value)) {
-            $restaurant = Restaurant::query()->orderBy('id')->first();
-        }
-
-        return $restaurant;
+        // Platform staff (super-admins) belong to no restaurant, so they get
+        // none here: the dashboard must never quietly act on a customer's data.
+        return $this->restaurants()->first();
     }
 
     /**

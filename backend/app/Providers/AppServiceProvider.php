@@ -8,8 +8,12 @@ use App\Services\Billing\ManualGateway;
 use App\Services\Billing\PaymentGateway;
 use App\Services\Billing\SandboxGateway;
 use App\Services\Billing\StripeGateway;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Stripe\StripeClient;
 
@@ -81,12 +85,56 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Bootstrap any application services.
      */
+    /**
+     * Named limits for the routes anyone can call. Guests at one restaurant
+     * often share its Wi-Fi (one IP), so guest limits also key on the table.
+     */
+    private function configureRateLimits(): void
+    {
+        // The table's QR token (bound model or still the raw route value).
+        $table = function (Request $r): string {
+            $qr = $r->route('tableQrCode');
+
+            return is_object($qr) ? (string) $qr->token : (string) $qr;
+        };
+
+        // Password guessing: per account and per address.
+        RateLimiter::for('login', fn (Request $r) => [
+            Limit::perMinute(5)->by('login:'.Str::lower((string) $r->input('email')).'|'.$r->ip()),
+            Limit::perMinute(20)->by('login-ip:'.$r->ip()),
+        ]);
+
+        // New accounts (each creates a restaurant and may send an email).
+        RateLimiter::for('register', fn (Request $r) => [
+            Limit::perHour(10)->by('register:'.$r->ip()),
+        ]);
+
+        // Reset emails and reset attempts.
+        RateLimiter::for('password', fn (Request $r) => [
+            Limit::perMinute(3)->by('password:'.Str::lower((string) $r->input('email'))),
+            Limit::perMinute(10)->by('password-ip:'.$r->ip()),
+        ]);
+
+        // Guests: reading a table (menu, bill, order tracking polls)...
+        RateLimiter::for('guest', fn (Request $r) => [
+            Limit::perMinute(120)->by('guest:'.$r->ip().'|'.$table($r)),
+        ]);
+
+        // ...and doing something at it (order, call the waiter, ask for the bill).
+        RateLimiter::for('guest-action', fn (Request $r) => [
+            Limit::perMinute(10)->by('guest-action:'.$r->ip().'|'.$table($r)),
+            Limit::perMinute(30)->by('guest-action-table:'.$table($r)),
+        ]);
+    }
+
     public function boot(): void
     {
         // Every new password (register, reset, change, invite): at least 8
         // characters with an uppercase and a lowercase letter, a number and a
         // symbol. The SPA shows the same checklist live (PasswordRules.vue).
         Password::defaults(fn () => Password::min(8)->mixedCase()->numbers()->symbols());
+
+        $this->configureRateLimits();
 
         // Super Admin bypasses all permission checks.
         Gate::before(function ($user, string $ability) {

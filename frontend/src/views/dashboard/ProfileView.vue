@@ -1,6 +1,6 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -16,7 +16,11 @@ const router = useRouter()
 const { user } = storeToRefs(auth)
 
 // --- Profile details form ---
-const profile = reactive({ first_name: '', last_name: '', email: '', phone: '' })
+const profile = reactive({ first_name: '', last_name: '', email: '', phone: '', current_password: '' })
+// A new email address needs the current password (the server checks it too).
+const emailChanged = computed(
+  () => !!user.value && profile.email.trim().toLowerCase() !== (user.value.email || '').toLowerCase(),
+)
 const profileErrors = ref({})
 const profileMessage = ref(null)
 const savingProfile = ref(false)
@@ -51,7 +55,9 @@ async function saveProfile() {
   profileMessage.value = null
   savingProfile.value = true
   try {
-    await auth.updateProfile({ ...profile })
+    const { current_password, ...details } = profile
+    await auth.updateProfile(emailChanged.value ? { ...details, current_password } : details)
+    profile.current_password = ''
     // A changed address has to be confirmed before going on.
     if (auth.mustVerifyEmail) return router.push({ name: 'verify-email' })
     profileMessage.value = t('auth.profile.updated')
@@ -142,6 +148,18 @@ async function savePassword() {
             />
             <p v-if="profileErrors.email" class="mt-1 text-xs text-red-600">
               {{ profileErrors.email[0] }}
+            </p>
+          </div>
+          <div v-if="emailChanged">
+            <label class="mb-1 block text-sm font-medium text-ink-700">{{ t('auth.profile.current') }}</label>
+            <PasswordInput
+              v-model="profile.current_password"
+              required
+              autocomplete="current-password"
+              class="w-full rounded-lg border border-hairline-strong px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+            />
+            <p v-if="profileErrors.current_password" class="mt-1 text-xs text-red-600">
+              {{ profileErrors.current_password[0] }}
             </p>
           </div>
           <div>

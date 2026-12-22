@@ -17,6 +17,9 @@ Schedule::command('sessions:close-idle')->everyFifteenMinutes();
 // command only touches a product once per day (see config/stock.php).
 Schedule::command('stock:reset-daily')->hourly();
 
+// Drop sign-in tokens that expired more than a day ago (see config/sanctum.php).
+Schedule::command('sanctum:prune-expired --hours=24')->daily();
+
 // Nightly copy of the whole database to the backups disk (a Railway bucket in
 // production), 30 days kept. 03:00 Yerevan: the quietest hour for restaurants.
 Schedule::command('app:backup-database')->dailyAt('03:00')->timezone('Asia/Yerevan')->withoutOverlapping()

@@ -197,9 +197,11 @@ class SubscriptionAccessTest extends TestCase
             'trial_ends_at' => now()->subMonth(),
         ]);
 
+        // Past billing (no 402); a super-admin has no restaurant of their own,
+        // so the dashboard then answers "no restaurant" instead.
         $this->actingAs($admin, 'sanctum')
             ->getJson('/api/dashboard/overview')
-            ->assertOk();
+            ->assertStatus(422);
     }
 
     public function test_restaurants_predating_billing_get_a_trial_rather_than_a_lockout(): void

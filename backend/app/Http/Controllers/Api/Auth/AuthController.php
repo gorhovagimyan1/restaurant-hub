@@ -95,6 +95,9 @@ class AuthController extends Controller
         return $slug;
     }
 
+    /** bcrypt of a random string nobody knows (used only to spend the time). */
+    private const DUMMY_HASH = '$2y$12$G30AwmpiZ4U6xkoKoXET4.7kFd1fcbuisod26TGQ3.k7fHnwL5NM.';
+
     /**
      * Authenticate and issue an API token.
      */
@@ -102,7 +105,11 @@ class AuthController extends Controller
     {
         $user = User::where('email', $request->email)->first();
 
-        if (! $user || ! Hash::check($request->password, $user->password)) {
+        // Check a password even for an unknown address, so the answer takes
+        // the same time either way and can't reveal who has an account.
+        $passwordOk = Hash::check($request->password, $user?->password ?? self::DUMMY_HASH);
+
+        if (! $user || ! $passwordOk) {
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
             ]);
@@ -110,6 +117,11 @@ class AuthController extends Controller
 
         if (! $user->is_active) {
             return ApiResponse::forbidden('Your account has been disabled.');
+        }
+
+        $restaurant = $user->restaurants()->first();
+        if ($restaurant && ! $restaurant->is_active && ! $user->hasRole(Role::SuperAdmin->value)) {
+            return ApiResponse::forbidden('This restaurant has been suspended. Please contact support.');
         }
 
         $user->forceFill([

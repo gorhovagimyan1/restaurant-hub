@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Enums\RestaurantStatus;
+use App\Enums\Role;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateRestaurantStatusRequest;
@@ -75,6 +76,16 @@ class RestaurantController extends Controller
             'status' => $status->value,
             'is_active' => $status->isOperational(),
         ])->save();
+
+        // Suspending signs its staff out everywhere (the dashboard also refuses
+        // any request from them while it stays suspended).
+        if (! $status->isOperational()) {
+            foreach ($restaurant->users as $user) {
+                if (! $user->hasRole(Role::SuperAdmin->value)) {
+                    $user->tokens()->delete();
+                }
+            }
+        }
 
         return ApiResponse::success(
             new RestaurantResource($restaurant->fresh()->load('users')),

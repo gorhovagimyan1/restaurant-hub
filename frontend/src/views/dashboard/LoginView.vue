@@ -14,7 +14,8 @@ const auth = useAuthStore()
 
 const email = ref('')
 const password = ref('')
-const error = ref(null)
+// Sent here after being signed out because the restaurant was suspended.
+const error = ref(route.query.reason === 'suspended' ? t('auth.login.suspended') : null)
 
 async function submit() {
   error.value = null
@@ -28,6 +29,10 @@ async function submit() {
       err?.response?.data?.message || t('auth.login.failed')
   }
 }
+
+// Demo shortcuts exist only in local development: the seeded accounts must
+// never be a click away on a real site.
+const showDemo = import.meta.env.DEV
 
 function fillDemo(role) {
   email.value = role === 'kitchen' ? 'kitchen@thegoldenfork.test' : 'owner@thegoldenfork.test'
@@ -71,7 +76,7 @@ const inputClass =
       </button>
     </form>
 
-    <div class="mt-5 flex items-center justify-center gap-3 text-xs text-ink-400">
+    <div v-if="showDemo" class="mt-5 flex items-center justify-center gap-3 text-xs text-ink-400">
       <button class="rounded-lg px-2 py-1 font-medium hover:bg-canvas hover:text-brand-600" @click="fillDemo('owner')">
         {{ t('auth.login.demoOwner') }}
       </button>
