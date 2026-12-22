@@ -10,6 +10,9 @@ COPY frontend/ ./
 # Railway passes service variables (and the deployed commit) as build args.
 ARG VITE_SENTRY_DSN=""
 ARG RAILWAY_GIT_COMMIT_SHA=""
+# Build-only: uploads source maps to Sentry. This stage is discarded, so the
+# token is not in the final image.
+ARG SENTRY_AUTH_TOKEN=""
 ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN VITE_SENTRY_RELEASE=$RAILWAY_GIT_COMMIT_SHA
 RUN npm run build
 
