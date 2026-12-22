@@ -10,7 +10,40 @@ const http = axios.create({
   headers: {
     Accept: 'application/json',
   },
+  // Never leave a button spinning forever when the server or network hangs.
+  timeout: 30000,
 })
+
+// The words a person sees when a request fails for reasons that aren't
+// theirs to fix. Screens show `err.response.data.message` (or their own
+// fallback), so putting the friendly text there covers every screen at once.
+function friendlyFailure(error) {
+  const t = i18n.global.t
+  const response = error?.response
+
+  if (!response) {
+    // Cancelled on purpose (e.g. leaving a page): nothing to tell anyone.
+    if (axios.isCancel(error)) return
+    const message = error?.code === 'ECONNABORTED' ? t('errors.timeout') : t('errors.offline')
+    error.response = { status: 0, data: { success: false, message, errors: {} } }
+    error.friendly = true
+    return
+  }
+
+  if (response.status >= 500) {
+    const data = response.data
+    const fromOurApi = data && typeof data === 'object' && data.success === false && data.message
+    // Our API's own 503s explain themselves ("couldn't send the email");
+    // anything else 5xx, or a proxy's HTML page, gets the general apology.
+    if (!(fromOurApi && response.status === 503)) {
+      const original = fromOurApi ? data.message : null
+      response.data = { ...(fromOurApi ? data : { errors: {} }), success: false, message: t('errors.server') }
+      // Locally the real message still helps; on the live site Sentry has it.
+      if (import.meta.env.DEV && original) console.error('[api]', response.status, original)
+      error.friendly = true
+    }
+  }
+}
 
 // Attach the bearer token (if any) to every request.
 http.interceptors.request.use((config) => {
@@ -30,6 +63,7 @@ http.interceptors.request.use((config) => {
 http.interceptors.response.use(
   (response) => response,
   async (error) => {
+    friendlyFailure(error)
     const status = error?.response?.status
     const url = error?.config?.url || ''
 

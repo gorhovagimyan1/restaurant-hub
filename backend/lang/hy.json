@@ -161,5 +161,6 @@
     "Please confirm your email address to continue.": "Շարունակելու համար հաստատեք ձեր էլ. հասցեն։",
     "Your email address is already verified.": "Ձեր էլ. հասցեն արդեն հաստատված է։",
     "A new confirmation link has been sent to your email address.": "Հաստատման նոր հղումն ուղարկվել է ձեր էլ. հասցեին։",
-    "We could not send the email right now. Please try again in a few minutes.": "Այս պահին չհաջողվեց ուղարկել նամակը։ Փորձեք մի քանի րոպեից։"
+    "We could not send the email right now. Please try again in a few minutes.": "Այս պահին չհաջողվեց ուղարկել նամակը։ Փորձեք մի քանի րոպեից։",
+    "Something went wrong on our side. Please try again in a moment.": "Մեր կողմից ինչ-որ բան սխալ գնաց։ Խնդրում ենք կրկին փորձել մի փոքր ուշ։"
 }

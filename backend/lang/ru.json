@@ -161,5 +161,6 @@
     "Please confirm your email address to continue.": "Подтвердите адрес электронной почты, чтобы продолжить.",
     "Your email address is already verified.": "Ваш адрес электронной почты уже подтверждён.",
     "A new confirmation link has been sent to your email address.": "Новая ссылка для подтверждения отправлена на вашу почту.",
-    "We could not send the email right now. Please try again in a few minutes.": "Сейчас не удалось отправить письмо. Попробуйте через несколько минут."
+    "We could not send the email right now. Please try again in a few minutes.": "Сейчас не удалось отправить письмо. Попробуйте через несколько минут.",
+    "Something went wrong on our side. Please try again in a moment.": "Что-то пошло не так на нашей стороне. Попробуйте ещё раз через минуту."
 }
