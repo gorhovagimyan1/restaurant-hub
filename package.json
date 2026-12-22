@@ -1,0 +1,9 @@
+{
+  "name": "orderrest-infra",
+  "private": true,
+  "description": "Tooling for .railway/railway.ts (Railway infrastructure as code). Not part of the app build.",
+  "type": "module",
+  "devDependencies": {
+    "railway": "^3.26.0"
+  }
+}
