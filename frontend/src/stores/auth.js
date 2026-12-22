@@ -1,11 +1,14 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import http, { TOKEN_KEY } from '@/services/http'
 import { useDashboardStore } from '@/stores/dashboard'
+import { setSentryUser } from '@/sentry'
 
 export const useAuthStore = defineStore('auth', () => {
   const token = ref(localStorage.getItem(TOKEN_KEY))
   const user = ref(null)
+  // Tag Sentry reports with the signed-in staff member's id (no name or email).
+  watch(user, (u) => setSentryUser(u))
   const loading = ref(false)
 
   const isAuthenticated = computed(() => !!token.value)

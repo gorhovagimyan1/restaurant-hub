@@ -7,6 +7,10 @@ WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
+# Railway passes service variables (and the deployed commit) as build args.
+ARG VITE_SENTRY_DSN=""
+ARG RAILWAY_GIT_COMMIT_SHA=""
+ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN VITE_SENTRY_RELEASE=$RAILWAY_GIT_COMMIT_SHA
 RUN npm run build
 
 # --- 2. PHP dependencies -----------------------------------------------------
