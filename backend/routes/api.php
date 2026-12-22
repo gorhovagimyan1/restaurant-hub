@@ -182,6 +182,9 @@ Route::prefix('dashboard')->middleware(['auth:sanctum', 'verified.email', 'subsc
     });
 
     Route::middleware('can:categories.manage')->group(function () {
+        // "Start with an example menu" (and take it out again).
+        Route::post('onboarding/sample-menu', [OnboardingController::class, 'addSampleMenu']);
+        Route::delete('onboarding/sample-menu', [OnboardingController::class, 'removeSampleMenu']);
         Route::get('categories', [CategoryController::class, 'index']);
         // The platform catalog owners pick categories from.
         Route::get('category-presets', [CategoryPresetController::class, 'index']);

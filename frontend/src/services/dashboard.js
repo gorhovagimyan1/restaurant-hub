@@ -191,3 +191,14 @@ export async function markOnboarding(step) {
   const { data } = await http.post(`/dashboard/onboarding/${step}`)
   return data.data
 }
+
+// "Start with an example menu": six categories and twelve dishes to try out.
+export async function addSampleMenu() {
+  const { data } = await http.post('/dashboard/onboarding/sample-menu')
+  return data.data
+}
+
+export async function removeSampleMenu() {
+  const { data } = await http.delete('/dashboard/onboarding/sample-menu')
+  return data.data
+}

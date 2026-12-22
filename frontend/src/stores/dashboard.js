@@ -34,6 +34,14 @@ export const useDashboardStore = defineStore('dashboard', () => {
     loadingProducts.value = false
   }
 
+  // Forget the cached menu (not the restaurant) so it is fetched fresh,
+  // e.g. after the example menu was added or removed.
+  function resetMenu() {
+    categories.value = []
+    products.value = []
+    selectedCategoryId.value = null
+  }
+
   async function loadCategories() {
     loadingCategories.value = true
     try {
@@ -129,6 +137,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
     selectedCategoryId,
     selectedCategory,
     loadingCategories,
+    resetMenu,
     loadingProducts,
     init,
     reset,

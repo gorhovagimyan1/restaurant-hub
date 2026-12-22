@@ -1,0 +1,539 @@
+[
+    {
+        "name": "Starters",
+        "description": "Small plates to begin your meal.",
+        "image": "1541592106381-b31e9677c0e5",
+        "bar": false,
+        "translations": {
+            "ru": {
+                "name": "Закуски",
+                "description": "Небольшие блюда для начала трапезы."
+            },
+            "hy": {
+                "name": "Նախուտեստներ",
+                "description": "Փոքր ուտեստներ՝ ճաշը սկսելու համար։"
+            }
+        },
+        "products": [
+            {
+                "name": "Truffle Fries",
+                "description": "Crispy fries tossed in truffle oil, parmesan and fresh herbs.",
+                "ingredients": [
+                    "Potato",
+                    "Truffle oil",
+                    "Parmesan",
+                    "Parsley",
+                    "Sea salt"
+                ],
+                "price": 2200,
+                "prep": 10,
+                "image": "1541592106381-b31e9677c0e5",
+                "translations": {
+                    "ru": {
+                        "name": "Картофель фри с трюфелем",
+                        "description": "Хрустящий картофель фри с трюфельным маслом, пармезаном и свежей зеленью.",
+                        "ingredients": [
+                            "Картофель",
+                            "Трюфельное масло",
+                            "Пармезан",
+                            "Петрушка",
+                            "Морская соль"
+                        ]
+                    },
+                    "hy": {
+                        "name": "Ֆրի տրյուֆելով",
+                        "description": "Խրթխրթան ֆրի տրյուֆելի յուղով, պարմեզանով և թարմ կանաչիով։",
+                        "ingredients": [
+                            "Կարտոֆիլ",
+                            "Տրյուֆելի յուղ",
+                            "Պարմեզան",
+                            "Մաղադանոս",
+                            "Ծովի աղ"
+                        ]
+                    }
+                }
+            },
+            {
+                "name": "Bruschetta Trio",
+                "description": "Toasted sourdough with tomato, mushroom and ricotta toppings.",
+                "ingredients": [
+                    "Sourdough",
+                    "Tomato",
+                    "Mushroom",
+                    "Ricotta",
+                    "Basil",
+                    "Olive oil"
+                ],
+                "price": 2600,
+                "prep": 10,
+                "image": "1509440159596-0249088772ff",
+                "translations": {
+                    "ru": {
+                        "name": "Трио брускетт",
+                        "description": "Поджаренный хлеб на закваске с томатами, грибами и рикоттой.",
+                        "ingredients": [
+                            "Хлеб на закваске",
+                            "Томат",
+                            "Грибы",
+                            "Рикотта",
+                            "Базилик",
+                            "Оливковое масло"
+                        ]
+                    },
+                    "hy": {
+                        "name": "Բրուսկետաների եռյակ",
+                        "description": "Թթխմորով բոված հաց լոլիկով, սնկով և ռիկոտայով։",
+                        "ingredients": [
+                            "Թթխմորով հաց",
+                            "Լոլիկ",
+                            "Սունկ",
+                            "Ռիկոտա",
+                            "Ռեհան",
+                            "Ձիթապտղի յուղ"
+                        ]
+                    }
+                }
+            }
+        ]
+    },
+    {
+        "name": "Salads",
+        "description": "Fresh, crisp and colorful.",
+        "image": "1512621776951-a57141f2eefd",
+        "bar": false,
+        "translations": {
+            "ru": {
+                "name": "Салаты",
+                "description": "Свежие, хрустящие и яркие."
+            },
+            "hy": {
+                "name": "Աղցաններ",
+                "description": "Թարմ, խրթխրթան և գունեղ։"
+            }
+        },
+        "products": [
+            {
+                "name": "Caesar Salad",
+                "description": "Romaine, croutons, parmesan and classic Caesar dressing.",
+                "ingredients": [
+                    "Romaine",
+                    "Croutons",
+                    "Parmesan",
+                    "Caesar dressing",
+                    "Anchovy"
+                ],
+                "price": 3200,
+                "prep": 10,
+                "image": "1512621776951-a57141f2eefd",
+                "translations": {
+                    "ru": {
+                        "name": "Салат «Цезарь»",
+                        "description": "Ромэн, гренки, пармезан и классическая заправка «Цезарь».",
+                        "ingredients": [
+                            "Ромэн",
+                            "Гренки",
+                            "Пармезан",
+                            "Соус «Цезарь»",
+                            "Анчоусы"
+                        ]
+                    },
+                    "hy": {
+                        "name": "«Կեսար» աղցան",
+                        "description": "Ռոմեն, չորահաց, պարմեզան և դասական «Կեսար» սոուս։",
+                        "ingredients": [
+                            "Ռոմեն",
+                            "Չորահաց",
+                            "Պարմեզան",
+                            "«Կեսար» սոուս",
+                            "Անչոուս"
+                        ]
+                    }
+                }
+            },
+            {
+                "name": "Greek Salad",
+                "description": "Tomato, cucumber, olives, red onion and feta.",
+                "ingredients": [
+                    "Tomato",
+                    "Cucumber",
+                    "Olives",
+                    "Red onion",
+                    "Feta",
+                    "Oregano"
+                ],
+                "price": 2900,
+                "prep": 8,
+                "image": "1540420773420-3366772f4999",
+                "translations": {
+                    "ru": {
+                        "name": "Греческий салат",
+                        "description": "Томаты, огурцы, оливки, красный лук и фета.",
+                        "ingredients": [
+                            "Томат",
+                            "Огурец",
+                            "Оливки",
+                            "Красный лук",
+                            "Фета",
+                            "Орегано"
+                        ]
+                    },
+                    "hy": {
+                        "name": "Հունական աղցան",
+                        "description": "Լոլիկ, վարունգ, ձիթապտուղ, կարմիր սոխ և ֆետա։",
+                        "ingredients": [
+                            "Լոլիկ",
+                            "Վարունգ",
+                            "Ձիթապտուղ",
+                            "Կարմիր սոխ",
+                            "Ֆետա",
+                            "Օրեգանո"
+                        ]
+                    }
+                }
+            }
+        ]
+    },
+    {
+        "name": "Main Courses",
+        "description": "Chef signatures and hearty plates.",
+        "image": "1546964124-0cce460f38ef",
+        "bar": false,
+        "translations": {
+            "ru": {
+                "name": "Основные блюда",
+                "description": "Фирменные блюда шефа и сытные порции."
+            },
+            "hy": {
+                "name": "Հիմնական ուտեստներ",
+                "description": "Խոհարարի ստորագրային և սննդարար ուտեստներ։"
+            }
+        },
+        "products": [
+            {
+                "name": "Grilled Salmon",
+                "description": "Fillet of salmon with asparagus and lemon butter.",
+                "ingredients": [
+                    "Salmon",
+                    "Asparagus",
+                    "Lemon",
+                    "Butter",
+                    "Dill"
+                ],
+                "price": 6800,
+                "prep": 20,
+                "image": "1467003909585-2f8a72700288",
+                "translations": {
+                    "ru": {
+                        "name": "Лосось на гриле",
+                        "description": "Филе лосося со спаржей и лимонным маслом.",
+                        "ingredients": [
+                            "Лосось",
+                            "Спаржа",
+                            "Лимон",
+                            "Сливочное масло",
+                            "Укроп"
+                        ]
+                    },
+                    "hy": {
+                        "name": "Սաղմոն գրիլի վրա",
+                        "description": "Սաղմոնի ֆիլե ծնեբեկով և կիտրոնով կարագով։",
+                        "ingredients": [
+                            "Սաղմոն",
+                            "Ծնեբեկ",
+                            "Կիտրոն",
+                            "Կարագ",
+                            "Սամիթ"
+                        ]
+                    }
+                }
+            },
+            {
+                "name": "Roast Chicken",
+                "description": "Half chicken marinated in herbs with garlic potatoes.",
+                "ingredients": [
+                    "Chicken",
+                    "Garlic",
+                    "Potatoes",
+                    "Rosemary",
+                    "Olive oil"
+                ],
+                "price": 4600,
+                "prep": 22,
+                "image": "1626645738196-c2a7c87a8f58",
+                "translations": {
+                    "ru": {
+                        "name": "Запечённая курица",
+                        "description": "Половина курицы в травяном маринаде с чесночным картофелем.",
+                        "ingredients": [
+                            "Курица",
+                            "Чеснок",
+                            "Картофель",
+                            "Розмарин",
+                            "Оливковое масло"
+                        ]
+                    },
+                    "hy": {
+                        "name": "Թխած հավ",
+                        "description": "Կես հավ՝ կանաչիով մարինացված, սխտորով կարտոֆիլով։",
+                        "ingredients": [
+                            "Հավ",
+                            "Սխտոր",
+                            "Կարտոֆիլ",
+                            "Խնկունի",
+                            "Ձիթապտղի յուղ"
+                        ]
+                    }
+                }
+            }
+        ]
+    },
+    {
+        "name": "Desserts",
+        "description": "Something sweet to finish.",
+        "image": "1578985545062-69928b1d9587",
+        "bar": false,
+        "translations": {
+            "ru": {
+                "name": "Десерты",
+                "description": "Что-нибудь сладкое на завершение."
+            },
+            "hy": {
+                "name": "Աղանդեր",
+                "description": "Քաղցր ավարտ ճաշի համար։"
+            }
+        },
+        "products": [
+            {
+                "name": "Chocolate Lava Cake",
+                "description": "Warm molten chocolate cake with vanilla ice cream.",
+                "ingredients": [
+                    "Dark chocolate",
+                    "Butter",
+                    "Egg",
+                    "Flour",
+                    "Vanilla ice cream"
+                ],
+                "price": 2800,
+                "prep": 12,
+                "image": "1606313564200-e75d5e30476c",
+                "translations": {
+                    "ru": {
+                        "name": "Шоколадный фондан",
+                        "description": "Тёплый шоколадный кекс с жидкой серединкой и ванильным мороженым.",
+                        "ingredients": [
+                            "Тёмный шоколад",
+                            "Сливочное масло",
+                            "Яйцо",
+                            "Мука",
+                            "Ванильное мороженое"
+                        ]
+                    },
+                    "hy": {
+                        "name": "Շոկոլադե ֆոնդան",
+                        "description": "Տաք շոկոլադե կեքս հալած միջուկով և վանիլային պաղպաղակով։",
+                        "ingredients": [
+                            "Մուգ շոկոլադ",
+                            "Կարագ",
+                            "Ձու",
+                            "Ալյուր",
+                            "Վանիլային պաղպաղակ"
+                        ]
+                    }
+                }
+            },
+            {
+                "name": "Tiramisu",
+                "description": "Espresso-soaked ladyfingers with mascarpone.",
+                "ingredients": [
+                    "Ladyfingers",
+                    "Espresso",
+                    "Mascarpone",
+                    "Cocoa"
+                ],
+                "price": 2700,
+                "prep": 5,
+                "image": "1571877227200-a0d98ea607e9",
+                "translations": {
+                    "ru": {
+                        "name": "Тирамису",
+                        "description": "Печенье савоярди, пропитанное эспрессо, с маскарпоне.",
+                        "ingredients": [
+                            "Савоярди",
+                            "Эспрессо",
+                            "Маскарпоне",
+                            "Какао"
+                        ]
+                    },
+                    "hy": {
+                        "name": "Տիրամիսու",
+                        "description": "Էսպրեսոյով թրջված սավոյարդի թխվածքաբլիթ մասկարպոնեով։",
+                        "ingredients": [
+                            "Սավոյարդի",
+                            "Էսպրեսո",
+                            "Մասկարպոնե",
+                            "Կակաո"
+                        ]
+                    }
+                }
+            }
+        ]
+    },
+    {
+        "name": "Soft Drinks",
+        "description": "Chilled and refreshing.",
+        "image": "1553530666-ba11a7da3888",
+        "bar": true,
+        "translations": {
+            "ru": {
+                "name": "Безалкогольные напитки",
+                "description": "Охлаждённые и освежающие."
+            },
+            "hy": {
+                "name": "Զովացուցիչ ըմպելիքներ",
+                "description": "Սառը և թարմացնող։"
+            }
+        },
+        "products": [
+            {
+                "name": "Fresh Orange Juice",
+                "description": "Freshly squeezed oranges.",
+                "ingredients": [
+                    "Orange"
+                ],
+                "price": 1400,
+                "prep": null,
+                "image": "1621506289937-a8e4df240d0b",
+                "translations": {
+                    "ru": {
+                        "name": "Свежевыжатый апельсиновый сок",
+                        "description": "Сок из свежевыжатых апельсинов.",
+                        "ingredients": [
+                            "Апельсин"
+                        ]
+                    },
+                    "hy": {
+                        "name": "Թարմ քամած նարնջի հյութ",
+                        "description": "Թարմ քամած նարինջներից։",
+                        "ingredients": [
+                            "Նարինջ"
+                        ]
+                    }
+                }
+            },
+            {
+                "name": "Lemonade",
+                "description": "Homemade lemonade with mint.",
+                "ingredients": [
+                    "Lemon",
+                    "Mint",
+                    "Sugar",
+                    "Water"
+                ],
+                "price": 1200,
+                "prep": null,
+                "image": "1621263764928-df1444c5e859",
+                "translations": {
+                    "ru": {
+                        "name": "Лимонад",
+                        "description": "Домашний лимонад с мятой.",
+                        "ingredients": [
+                            "Лимон",
+                            "Мята",
+                            "Сахар",
+                            "Вода"
+                        ]
+                    },
+                    "hy": {
+                        "name": "Լիմոնադ",
+                        "description": "Տնական լիմոնադ անանուխով։",
+                        "ingredients": [
+                            "Կիտրոն",
+                            "Անանուխ",
+                            "Շաքար",
+                            "Ջուր"
+                        ]
+                    }
+                }
+            }
+        ]
+    },
+    {
+        "name": "Hot Drinks",
+        "description": "Coffee & tea.",
+        "image": "1509042239860-f550ce710b93",
+        "bar": true,
+        "translations": {
+            "ru": {
+                "name": "Горячие напитки",
+                "description": "Кофе и чай."
+            },
+            "hy": {
+                "name": "Տաք ըմպելիքներ",
+                "description": "Սուրճ և թեյ։"
+            }
+        },
+        "products": [
+            {
+                "name": "Cappuccino",
+                "description": "Espresso with steamed milk foam.",
+                "ingredients": [
+                    "Espresso",
+                    "Steamed milk",
+                    "Milk foam"
+                ],
+                "price": 1300,
+                "prep": null,
+                "image": "1509042239860-f550ce710b93",
+                "translations": {
+                    "ru": {
+                        "name": "Капучино",
+                        "description": "Эспрессо с пеной из горячего молока.",
+                        "ingredients": [
+                            "Эспрессо",
+                            "Горячее молоко",
+                            "Молочная пена"
+                        ]
+                    },
+                    "hy": {
+                        "name": "Կապուչինո",
+                        "description": "Էսպրեսո տաք կաթի փրփուրով։",
+                        "ingredients": [
+                            "Էսպրեսո",
+                            "Տաք կաթ",
+                            "Կաթի փրփուր"
+                        ]
+                    }
+                }
+            },
+            {
+                "name": "Armenian Coffee",
+                "description": "Traditional coffee brewed in a jazzve.",
+                "ingredients": [
+                    "Ground coffee",
+                    "Water"
+                ],
+                "price": 1100,
+                "prep": null,
+                "image": "1447933601403-0c6688de566e",
+                "translations": {
+                    "ru": {
+                        "name": "Армянский кофе",
+                        "description": "Традиционный кофе, сваренный в джезве.",
+                        "ingredients": [
+                            "Молотый кофе",
+                            "Вода"
+                        ]
+                    },
+                    "hy": {
+                        "name": "Հայկական սուրճ",
+                        "description": "Ավանդական սուրճ՝ եփված ջեզվեում։",
+                        "ingredients": [
+                            "Աղացած սուրճ",
+                            "Ջուր"
+                        ]
+                    }
+                }
+            }
+        ]
+    }
+]
