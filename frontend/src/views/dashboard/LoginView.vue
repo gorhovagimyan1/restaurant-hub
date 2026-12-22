@@ -35,6 +35,8 @@ async function submit() {
 const showDemo = import.meta.env.DEV
 
 function fillDemo(role) {
+  // Inside the DEV check so production builds drop these strings entirely.
+  if (!import.meta.env.DEV) return
   email.value = role === 'kitchen' ? 'kitchen@thegoldenfork.test' : 'owner@thegoldenfork.test'
   password.value = 'password'
 }
