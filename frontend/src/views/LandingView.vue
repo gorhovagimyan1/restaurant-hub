@@ -72,19 +72,21 @@ const secondaryButton =
         </nav>
 
         <div class="ml-auto flex items-center gap-2 sm:gap-3">
-          <LanguageSwitcher class="hidden sm:flex" />
+          <div class="hidden sm:block"><LanguageSwitcher /></div>
           <template v-if="signedIn">
             <RouterLink :to="dashboardRoute" :class="primaryButton" class="!px-4 !py-2">
               {{ t('landing.nav.dashboard') }}
             </RouterLink>
           </template>
           <template v-else>
-            <RouterLink :to="{ name: 'login' }" class="rounded-lg px-3 py-2 text-sm font-semibold text-ink-700 transition hover:bg-canvas">
+            <RouterLink :to="{ name: 'login' }" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-ink-700 transition hover:bg-canvas">
               {{ t('landing.nav.signIn') }}
             </RouterLink>
-            <RouterLink :to="{ name: 'register' }" :class="primaryButton" class="hidden !px-4 !py-2 sm:inline-flex">
-              {{ t('landing.nav.start') }}
-            </RouterLink>
+            <div class="hidden sm:block">
+              <RouterLink :to="{ name: 'register' }" :class="primaryButton" class="!px-4 !py-2">
+                {{ t('landing.nav.start') }}
+              </RouterLink>
+            </div>
           </template>
         </div>
       </div>
@@ -117,9 +119,21 @@ const secondaryButton =
           <p class="mt-4 text-xs text-ink-400">{{ t('landing.hero.note') }}</p>
         </div>
 
-        <!-- Product preview: a guest's phone next to the kitchen board -->
-        <div class="relative mx-auto w-full max-w-md lg:max-w-none" aria-hidden="true">
-          <div class="relative ml-auto w-[88%] rounded-3xl border border-hairline bg-surface p-4 shadow-pop">
+        <!-- Product preview: a guest's phone, and the kitchen board it feeds -->
+        <div class="mx-auto flex w-full max-w-md items-start lg:max-w-none" aria-hidden="true">
+          <div class="relative z-10 w-[46%] max-w-[13rem] shrink-0 rounded-[2rem] border-[6px] border-ink-900 bg-surface p-3 shadow-pop">
+            <div class="mx-auto mb-2 h-1.5 w-12 rounded-full bg-ink-900/80"></div>
+            <p class="text-[0.6875rem] font-semibold text-ink-400">{{ t('landing.preview.table') }}</p>
+            <p class="mb-2 text-sm font-bold text-ink-900">{{ t('landing.preview.menu') }}</p>
+            <div v-for="(dish, i) in dishes" :key="i" class="mb-1.5 flex items-center gap-2 rounded-lg bg-canvas p-1.5">
+              <span class="h-7 w-7 shrink-0 rounded-md bg-gradient-to-br" :class="['from-amber-300 to-orange-400', 'from-lime-300 to-brand-400', 'from-yellow-200 to-amber-300'][i]"></span>
+              <span class="truncate text-[0.6875rem] font-medium text-ink-700">{{ rt(dish) }}</span>
+            </div>
+            <div class="mt-2 rounded-lg bg-gradient-to-br from-brand-500 to-accent-500 py-1.5 text-center text-[0.6875rem] font-semibold text-white">
+              {{ t('landing.preview.cart') }}
+            </div>
+          </div>
+          <div class="relative -ml-6 mt-10 min-w-0 flex-1 rounded-3xl border border-hairline bg-surface py-4 pl-10 pr-4 shadow-pop">
             <div class="mb-3 flex items-center justify-between">
               <span class="text-sm font-semibold text-ink-900">{{ t('landing.preview.board') }}</span>
               <span class="flex items-center gap-1.5 text-xs font-medium text-brand-600">
@@ -142,18 +156,6 @@ const secondaryButton =
             </div>
           </div>
 
-          <div class="absolute -bottom-10 left-0 w-[48%] rounded-[2rem] border-[6px] border-ink-900 bg-surface p-3 shadow-pop sm:-left-4">
-            <div class="mx-auto mb-2 h-1.5 w-12 rounded-full bg-ink-900/80"></div>
-            <p class="text-[0.6875rem] font-semibold text-ink-400">{{ t('landing.preview.table') }}</p>
-            <p class="mb-2 text-sm font-bold text-ink-900">{{ t('landing.preview.menu') }}</p>
-            <div v-for="(dish, i) in dishes" :key="i" class="mb-1.5 flex items-center gap-2 rounded-lg bg-canvas p-1.5">
-              <span class="h-7 w-7 shrink-0 rounded-md bg-gradient-to-br" :class="['from-amber-300 to-orange-400', 'from-lime-300 to-brand-400', 'from-yellow-200 to-amber-300'][i]"></span>
-              <span class="truncate text-[0.6875rem] font-medium text-ink-700">{{ rt(dish) }}</span>
-            </div>
-            <div class="mt-2 rounded-lg bg-gradient-to-br from-brand-500 to-accent-500 py-1.5 text-center text-[0.6875rem] font-semibold text-white">
-              {{ t('landing.preview.cart') }}
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -249,7 +251,7 @@ const secondaryButton =
           <span>© {{ year }} OrderRest. {{ t('landing.footer.rights') }}</span>
         </div>
         <div class="flex items-center gap-4">
-          <LanguageSwitcher class="sm:hidden" />
+          <div class="sm:hidden"><LanguageSwitcher /></div>
           <RouterLink :to="{ name: 'login' }" class="transition hover:text-ink-800">{{ t('landing.footer.signIn') }}</RouterLink>
           <RouterLink :to="{ name: 'register' }" class="transition hover:text-ink-800">{{ t('landing.footer.start') }}</RouterLink>
         </div>
