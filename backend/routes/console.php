@@ -19,4 +19,6 @@ Schedule::command('stock:reset-daily')->hourly();
 
 // Nightly copy of the whole database to the backups disk (a Railway bucket in
 // production), 30 days kept. 03:00 Yerevan: the quietest hour for restaurants.
-Schedule::command('app:backup-database')->dailyAt('03:00')->timezone('Asia/Yerevan')->withoutOverlapping();
+Schedule::command('app:backup-database')->dailyAt('03:00')->timezone('Asia/Yerevan')->withoutOverlapping()
+    // Sentry alerts if the backup fails or doesn't run.
+    ->sentryMonitor('nightly-database-backup');

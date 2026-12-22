@@ -14,6 +14,7 @@
         "laravel/tinker": "^2.10.1",
         "league/flysystem-aws-s3-v3": "^3.0",
         "resend/resend-php": "^1.21",
+        "sentry/sentry-laravel": "^4.32",
         "spatie/laravel-permission": "^8.1",
         "stripe/stripe-php": "^21.3"
     },
