@@ -75,7 +75,8 @@ return Application::configure(basePath: dirname(__DIR__))
                     $e->getStatusCode()
                 ),
                 default => ApiResponse::error(
-                    config('app.debug') ? $e->getMessage() : 'Server error.',
+                    // Never a raw PHP message outside debug: Sentry has the details.
+                    config('app.debug') ? $e->getMessage() : 'Something went wrong on our side. Please try again in a moment.',
                     [],
                     Response::HTTP_INTERNAL_SERVER_ERROR
                 ),
