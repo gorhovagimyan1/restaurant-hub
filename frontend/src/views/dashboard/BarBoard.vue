@@ -18,7 +18,7 @@ const store = useOrdersStore()
 const { kitchen, loading, error, actionError, freshIds, lastUpdated } = storeToRefs(store)
 const { soundOn, chime } = useChime()
 const { elapsed, urgencyClass } = useTicketClock()
-const { pending, run, undo } = useUndo()
+const { pending, run, runNow, undo } = useUndo()
 
 const tab = ref('make') // phones show one list at a time
 
@@ -95,7 +95,7 @@ function markDone(order, item) {
 }
 
 function deliver(card) {
-  run(`${tableName(card.oldest)} · ${t('orders.delivered')}`, (hold) =>
+  runNow((hold) =>
     Promise.allSettled(
       card.parts.map(({ order, itemIds }) => store.advance(order, 'served', 'bar', itemIds, { hold })),
     ),
