@@ -113,6 +113,11 @@ export const useDashboardStore = defineStore('dashboard', () => {
     await loadProducts()
   }
 
+  async function setSoldOut(id, soldOut) {
+    await api.setSoldOut(id, soldOut)
+    await loadProducts()
+  }
+
   async function removeProduct(id) {
     await api.deleteProduct(id)
     await loadProducts()
@@ -149,5 +154,6 @@ export const useDashboardStore = defineStore('dashboard', () => {
     saveProduct,
     removeProduct,
     saveStock,
+    setSoldOut,
   }
 })

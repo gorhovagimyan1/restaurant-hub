@@ -27,6 +27,7 @@ class UpdateCategoryRequest extends FormRequest
             // Defaults to the catalog option's (or kitchen) when left out.
             'prep_station' => ['sometimes', 'string', Rule::in(\App\Enums\PrepStation::values())],
             'is_alcoholic' => ['sometimes', 'boolean'],
+            'counts_stock' => ['sometimes', 'boolean'],
             'is_active' => ['boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ];

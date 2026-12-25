@@ -27,6 +27,7 @@ class Category extends Model
     protected $attributes = [
         'prep_station' => 'kitchen',
         'is_alcoholic' => false,
+        'counts_stock' => false,
     ];
 
     /**
@@ -41,6 +42,7 @@ class Category extends Model
         'image',
         'prep_station',
         'is_alcoholic',
+        'counts_stock',
         'is_active',
         'sort_order',
     ];
@@ -55,6 +57,8 @@ class Category extends Model
             'sort_order' => 'integer',
             'prep_station' => \App\Enums\PrepStation::class,
             'is_alcoholic' => 'boolean',
+            // Whether its products may have a portion count (see Product::tracksStock()).
+            'counts_stock' => 'boolean',
         ];
     }
 

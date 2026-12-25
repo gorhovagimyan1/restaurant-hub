@@ -34,6 +34,8 @@ class CategoryResource extends JsonResource
             // (each product may override both).
             'prep_station' => $this->prep_station->value,
             'is_alcoholic' => $this->is_alcoholic,
+            // Whether its products can have a portion count.
+            'counts_stock' => $this->counts_stock,
             'is_active' => $this->is_active,
             'sort_order' => $this->sort_order,
             'products_count' => $this->when(

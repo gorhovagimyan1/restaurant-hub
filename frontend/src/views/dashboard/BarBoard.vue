@@ -7,6 +7,7 @@ import { Bell, BellOff, Check, ConciergeBell, GlassWater, Undo2 } from 'lucide-v
 import { useOrdersStore } from '@/stores/orders'
 import ServiceCallsBanner from '@/components/dashboard/ServiceCallsBanner.vue'
 import StockAlertsBanner from '@/components/dashboard/StockAlertsBanner.vue'
+import SoldOutPanel from '@/components/dashboard/SoldOutPanel.vue'
 import { useChime } from '@/composables/useChime'
 import { useTicketClock } from '@/composables/useTicketClock'
 import { useUndo } from '@/composables/useUndo'
@@ -113,13 +114,16 @@ onBeforeUnmount(() => store.stop())
         {{ t('orders.kitchenSummary', { tickets: t('orders.activeTickets', toMake.length + toServe.length), time: lastUpdatedLabel }) }}
         <span v-if="loading" class="text-stone-500">· {{ t('orders.refreshing') }}</span>
       </p>
-      <button
-        class="flex items-center gap-1.5 rounded-full border border-stone-600 px-3 py-1.5 text-sm font-medium text-stone-300 hover:bg-stone-800"
-        @click="soundOn = !soundOn"
-      >
-        <component :is="soundOn ? Bell : BellOff" :size="15" />
-        {{ soundOn ? t('orders.soundOn') : t('orders.soundOff') }}
-      </button>
+      <div class="flex flex-wrap items-center gap-2">
+        <SoldOutPanel board="bar" />
+        <button
+          class="flex items-center gap-1.5 rounded-full border border-stone-600 px-3 py-1.5 text-sm font-medium text-stone-300 hover:bg-stone-800"
+          @click="soundOn = !soundOn"
+        >
+          <component :is="soundOn ? Bell : BellOff" :size="15" />
+          {{ soundOn ? t('orders.soundOn') : t('orders.soundOff') }}
+        </button>
+      </div>
     </div>
 
     <p v-if="error" class="mb-4 rounded-xl bg-red-500/20 px-4 py-3 text-sm text-red-300">{{ error }}</p>

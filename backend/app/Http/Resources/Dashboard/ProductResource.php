@@ -39,6 +39,7 @@ class ProductResource extends JsonResource
             'prep_station' => $this->prep_station?->value,
             'is_alcoholic' => $this->is_alcoholic,
             'is_available' => $this->is_available,
+            'sold_out_today' => $this->isSoldOutToday(),
             'rating' => ($this->reviews_count ?? 0) > 0 ? round((float) $this->reviews_avg_rating, 1) : null,
             'reviews_count' => (int) ($this->reviews_count ?? 0),
             'stock_quantity' => $this->stock_quantity,

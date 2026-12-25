@@ -1,13 +1,14 @@
 <script setup>
 import { ref, reactive, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ChevronDown, X } from 'lucide-vue-next'
+import { X } from 'lucide-vue-next'
 import { useDashboardStore } from '@/stores/dashboard'
 import { initText, splitText } from '@/utils/translatable'
 import LanguageTabs from '@/components/ui/LanguageTabs.vue'
 import ImageUploadField from '@/components/ui/ImageUploadField.vue'
 import TagInput from '@/components/ui/TagInput.vue'
 import PrepStationField from '@/components/dashboard/PrepStationField.vue'
+import PortionsField from '@/components/dashboard/PortionsField.vue'
 
 const props = defineProps({
   product: { type: Object, default: null },
@@ -55,9 +56,6 @@ const form = reactive({
   preparation_time: props.product?.preparation_time ?? '',
   is_available: props.product?.is_available ?? true,
   is_featured: props.product?.is_featured ?? false,
-  stock_quantity: props.product?.stock_quantity ?? '',
-  low_stock_threshold: props.product?.low_stock_threshold ?? '',
-  daily_stock: props.product?.daily_stock ?? '',
   // null = same as the category.
   prep_station: props.product?.prep_station ?? null,
   is_alcoholic: props.product?.is_alcoholic ?? null,
@@ -66,7 +64,11 @@ const form = reactive({
 // The chosen category's settings, shown as "Same as category (Bar)".
 const categorySettings = computed(() => {
   const category = props.categories.find((c) => c.id === form.category_id)
-  return { station: category?.prep_station ?? 'kitchen', alcoholic: !!category?.is_alcoholic }
+  return {
+    station: category?.prep_station ?? 'kitchen',
+    alcoholic: !!category?.is_alcoholic,
+    countsStock: !!category?.counts_stock,
+  }
 })
 
 const toggles = computed(() => [
@@ -74,13 +76,31 @@ const toggles = computed(() => [
   { key: 'is_featured', label: t('menuManager.chefsPick'), onClass: 'border-amber-200 bg-amber-50/70', trackClass: 'bg-amber-500' },
 ])
 
-// Most dishes don't count portions, so stock settings start folded away —
-// unless this dish already uses them.
-const stockOpen = ref(
-  [props.product?.stock_quantity, props.product?.low_stock_threshold, props.product?.daily_stock].some(
-    (v) => v !== null && v !== undefined && v !== '',
-  ),
-)
+// --- Portions (only in categories that count them) ---
+const initialMode = props.product?.daily_stock ? 'daily' : (props.product?.stock_quantity ?? null) !== null ? 'restock' : 'none'
+const portions = reactive({
+  mode: initialMode,
+  left: props.product?.stock_quantity ?? '',
+  daily: props.product?.daily_stock ?? '',
+  warnAt: props.product?.low_stock_threshold ?? '',
+})
+
+function portionsPayload() {
+  if (!categorySettings.value.countsStock) return {}
+  if (portions.mode === 'none') return { stock_quantity: null, daily_stock: null }
+
+  const low_stock_threshold = portions.warnAt === '' ? null : Number(portions.warnAt)
+  // A new daily number also fills today's count, server-side.
+  if (portions.mode === 'daily') return { low_stock_threshold, daily_stock: Number(portions.daily) }
+
+  return {
+    low_stock_threshold,
+    daily_stock: null,
+    // Only a number the owner actually changed: guests may have ordered since
+    // this form was opened, and saving a new price mustn't undo that.
+    ...(String(portions.left) !== String(props.product?.stock_quantity ?? '') ? { stock_quantity: Number(portions.left) } : {}),
+  }
+}
 
 async function submit() {
   error.value = null
@@ -99,10 +119,7 @@ async function submit() {
       preparation_time: form.preparation_time ? Number(form.preparation_time) : null,
       is_available: form.is_available,
       is_featured: form.is_featured,
-      // Empty = stock not tracked.
-      stock_quantity: form.stock_quantity === '' ? null : Number(form.stock_quantity),
-      low_stock_threshold: form.low_stock_threshold === '' ? null : Number(form.low_stock_threshold),
-      daily_stock: form.daily_stock === '' ? null : Number(form.daily_stock),
+      ...portionsPayload(),
       prep_station: form.prep_station,
       is_alcoholic: form.is_alcoholic,
     }
@@ -234,63 +251,14 @@ const labelClass = 'mb-1 block text-xs font-medium text-ink-500'
           </div>
         </section>
 
-        <!-- Stock: optional, folded away -->
-        <section class="overflow-hidden rounded-2xl border border-hairline">
-          <button
-            type="button"
-            class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-canvas/60"
-            :aria-expanded="stockOpen"
-            @click="stockOpen = !stockOpen"
-          >
-            <span class="min-w-0">
-              <span class="block text-sm font-semibold text-ink-800">{{ t('menuManager.stockTracking') }}</span>
-              <span class="block text-xs text-ink-400">{{ t('menuManager.stockTrackingHint') }}</span>
-            </span>
-            <ChevronDown :size="18" class="shrink-0 text-ink-400 transition-transform" :class="stockOpen && 'rotate-180'" />
-          </button>
-
-          <div v-show="stockOpen" class="grid gap-4 border-t border-hairline p-4 sm:grid-cols-2">
-            <div>
-              <label :class="labelClass">{{ t('menuManager.stockPortions') }}</label>
-              <input
-                v-model="form.stock_quantity"
-                type="number"
-                min="0"
-                inputmode="numeric"
-                :placeholder="t('menuManager.notTracked')"
-                class="field"
-              />
-            </div>
-            <div>
-              <label :class="labelClass">{{ t('menuManager.lowStockAt') }}</label>
-              <input
-                v-model="form.low_stock_threshold"
-                type="number"
-                min="0"
-                inputmode="numeric"
-                :placeholder="t('menuManager.defaultFive')"
-                class="field"
-              />
-            </div>
-            <div class="sm:col-span-2">
-              <label :class="labelClass">{{ t('menuManager.freshDaily') }}</label>
-              <input
-                v-model="form.daily_stock"
-                type="number"
-                min="1"
-                inputmode="numeric"
-                :placeholder="t('menuManager.noDailyRefill')"
-                class="field"
-              />
-              <p class="mt-1.5 text-[11px] text-ink-400">{{ t('menuManager.freshDailyHelp') }}</p>
-            </div>
-            <p class="rounded-xl bg-canvas px-3 py-2.5 text-[11px] leading-relaxed text-ink-500 sm:col-span-2">
-              <strong class="text-ink-700">{{ t('menuManager.stockWord') }}</strong>{{ t('menuManager.stockHelp1') }}
-              <br />
-              <strong class="text-ink-700">{{ t('menuManager.lowStockWord') }}</strong>{{ t('menuManager.stockHelp2') }}
-            </p>
-          </div>
-        </section>
+        <!-- Only where portions make sense: the category decides. -->
+        <PortionsField
+          v-if="categorySettings.countsStock"
+          v-model:mode="portions.mode"
+          v-model:left="portions.left"
+          v-model:daily="portions.daily"
+          v-model:warn-at="portions.warnAt"
+        />
       </div>
 
       <!-- Always-visible actions -->

@@ -49,8 +49,22 @@ async function confirmDeleteProduct(product) {
   }
 }
 
+// available | today (sold out, back by itself tomorrow) | off (switched off in
+// the dish form, until someone switches it back on)
+function saleState(product) {
+  if (!product.is_available) return 'off'
+  return product.sold_out_today ? 'today' : 'available'
+}
+
+const SALE_STATES = {
+  available: { label: 'available', title: 'availableTitle', class: 'bg-green-100 text-green-700' },
+  today: { label: 'soldOutToday', title: 'soldOutTodayTitle', class: 'bg-red-100 text-red-600' },
+  off: { label: 'offMenu', title: 'offMenuTitle', class: 'bg-hairline text-ink-500' },
+}
+
 async function toggleAvailability(product) {
-  await dashboard.saveProduct({ is_available: !product.is_available }, product.id)
+  if (!product.is_available) await dashboard.saveProduct({ is_available: true }, product.id)
+  else await dashboard.setSoldOut(product.id, !product.sold_out_today)
 }
 </script>
 
@@ -170,11 +184,11 @@ async function toggleAvailability(product) {
               </span>
               <button
                 class="shrink-0 rounded-full px-2 py-1 text-xs font-semibold"
-                :class="product.is_available ? 'bg-green-100 text-green-700' : 'bg-hairline text-ink-500'"
-                :title="product.is_available ? t('menuManager.availableTitle') : t('menuManager.soldOutTitle')"
+                :class="SALE_STATES[saleState(product)].class"
+                :title="t(`menuManager.${SALE_STATES[saleState(product)].title}`)"
                 @click="toggleAvailability(product)"
               >
-                {{ product.is_available ? t('menuManager.available') : t('menuManager.soldOut') }}
+                {{ t(`menuManager.${SALE_STATES[saleState(product)].label}`) }}
               </button>
               <span class="ml-auto flex shrink-0 items-center gap-1 sm:ml-0">
                 <button class="rounded-md p-1.5 text-ink-500 hover:bg-hairline" :title="t('common.edit')" @click="productModal = { product }"><Pencil :size="14" /></button>

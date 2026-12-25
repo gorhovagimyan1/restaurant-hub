@@ -48,7 +48,19 @@ const form = reactive({
   // Where its products are prepared, and whether they are 18+.
   prep_station: props.category?.prep_station ?? 'kitchen',
   is_alcoholic: props.category?.is_alcoholic ?? false,
+  // Whether its products can have a portion count.
+  counts_stock: props.category?.counts_stock ?? false,
 })
+
+// A new category starts with counting on when there is nothing to prepare
+// (bottles, cans), until the owner decides otherwise.
+const countsStockTouched = ref(!!props.category)
+watch(
+  () => form.prep_station,
+  (station) => {
+    if (!countsStockTouched.value) form.counts_stock = station === 'ready'
+  },
+)
 
 // Picking a catalog option takes its drink defaults ("Cocktails" → bar, 18+);
 // the owner can still change them. Re-showing the saved option keeps theirs.
@@ -113,6 +125,7 @@ async function submit() {
         is_active: form.is_active,
         prep_station: form.prep_station,
         is_alcoholic: form.is_alcoholic,
+        counts_stock: form.counts_stock,
       },
       props.category?.id,
       imageFile.value,
@@ -208,6 +221,19 @@ async function submit() {
         />
 
         <PrepStationField v-model:station="form.prep_station" v-model:alcoholic="form.is_alcoholic" />
+
+        <label class="flex cursor-pointer items-start gap-2 rounded-xl border border-hairline p-3">
+          <input
+            v-model="form.counts_stock"
+            type="checkbox"
+            class="mt-0.5 h-4 w-4 shrink-0 accent-brand-500"
+            @change="countsStockTouched = true"
+          />
+          <span>
+            <span class="block text-sm text-ink-700">{{ t('menuManager.countPortions') }}</span>
+            <span class="mt-0.5 block text-[11px] text-ink-400">{{ t('menuManager.countPortionsHint') }}</span>
+          </span>
+        </label>
 
         <label
           class="flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm transition"

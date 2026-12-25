@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Traits\BelongsToRestaurant;
 use App\Traits\HasTranslations;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -34,6 +35,7 @@ class Product extends Model
         'prep_station',
         'is_alcoholic',
         'is_available',
+        'sold_out_until',
         'stock_quantity',
         'low_stock_threshold',
         'daily_stock',
@@ -55,6 +57,7 @@ class Product extends Model
             'prep_station' => \App\Enums\PrepStation::class,
             'is_alcoholic' => 'boolean',
             'is_available' => 'boolean',
+            'sold_out_until' => 'datetime',
             'stock_quantity' => 'integer',
             'low_stock_threshold' => 'integer',
             'daily_stock' => 'integer',
@@ -65,11 +68,33 @@ class Product extends Model
     }
 
     /**
-     * Whether portions are counted for this product.
+     * Whether portions are counted for this product: it has a count, and its
+     * category counts portions at all. Switching that off keeps the numbers,
+     * so switching it back on doesn't lose them.
      */
     public function tracksStock(): bool
     {
-        return $this->stock_quantity !== null;
+        return $this->stock_quantity !== null && (bool) $this->category?->counts_stock;
+    }
+
+    /**
+     * The same rule as tracksStock(), as a query.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeTracked(Builder $query): void
+    {
+        $query->whereNotNull('stock_quantity')
+            ->whereHas('category', fn ($q) => $q->where('counts_stock', true));
+    }
+
+    /**
+     * Marked sold out for the rest of the business day; it comes back on sale
+     * by itself once that moment passes.
+     */
+    public function isSoldOutToday(): bool
+    {
+        return $this->sold_out_until !== null && $this->sold_out_until->isFuture();
     }
 
     /**
@@ -91,12 +116,14 @@ class Product extends Model
     }
 
     /**
-     * Can a guest order this right now? Honours the manual toggle and, for
-     * tracked products, whether any portions are left.
+     * Can a guest order this right now? Honours the manual toggle, "sold out
+     * today" and, for tracked products, whether any portions are left.
      */
     public function isOrderable(): bool
     {
-        return $this->is_available && (! $this->tracksStock() || $this->stock_quantity > 0);
+        return $this->is_available
+            && ! $this->isSoldOutToday()
+            && (! $this->tracksStock() || $this->stock_quantity > 0);
     }
 
     /**

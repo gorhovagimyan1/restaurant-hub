@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Dashboard;
 
+use App\Enums\PrepStation;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Concerns\ResolvesRestaurant;
 use App\Http\Controllers\Controller;
@@ -38,6 +39,9 @@ class CategoryController extends Controller
 
         $category = $restaurant->categories()->make($data);
         $category->menu_id = $this->defaultMenu($restaurant)->id;
+
+        // Bottles and other ready-made items are the ones worth counting.
+        $category->counts_stock = $data['counts_stock'] ?? $category->prep_station === PrepStation::Ready;
 
         // Append new categories at the end of the list by default.
         if (! isset($data['sort_order'])) {
