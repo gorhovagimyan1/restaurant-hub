@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Enums\Role;
 use App\Exceptions\BillingUnavailable;
+use App\Models\PersonalAccessToken;
 use App\Services\Billing\ManualGateway;
 use App\Services\Billing\PaymentGateway;
 use App\Services\Billing\SandboxGateway;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\Sanctum;
 use Stripe\StripeClient;
 
 class AppServiceProvider extends ServiceProvider
@@ -129,6 +131,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
+
         // Every new password (register, reset, change, invite): at least 8
         // characters with an uppercase and a lowercase letter, a number and a
         // symbol. The SPA shows the same checklist live (PasswordRules.vue).

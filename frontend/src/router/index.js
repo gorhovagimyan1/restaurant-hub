@@ -178,12 +178,11 @@ const router = createRouter({
           path: '',
           name: 'kitchen',
           component: () => import('@/views/dashboard/KitchenBoard.vue'),
-          props: { board: 'kitchen' },
         },
       ],
     },
     {
-      // Bar display — the same board for drinks, run by the waiters.
+      // Bar display — drinks to make and everything to carry, run by the waiters.
       path: '/bar',
       component: KitchenLayout,
       meta: { requiresAuth: true },
@@ -191,8 +190,7 @@ const router = createRouter({
         {
           path: '',
           name: 'bar',
-          component: () => import('@/views/dashboard/KitchenBoard.vue'),
-          props: { board: 'bar' },
+          component: () => import('@/views/dashboard/BarBoard.vue'),
         },
       ],
     },

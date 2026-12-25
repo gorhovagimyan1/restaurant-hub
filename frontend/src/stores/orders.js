@@ -4,7 +4,8 @@ import { fetchOrders, updateOrderStatus, updateOrderItemStatus } from '@/service
 import { settleTable, fetchServiceCalls, acknowledgeCall } from '@/services/tables'
 import { subscribeToBoard } from '@/services/realtime'
 import i18n from '@/i18n'
-import { isKitchen, isOpen, onBoard } from '@/utils/orderStatus'
+import { UNDONE } from '@/composables/useUndo'
+import { isKitchen, isOpen, boardCovers } from '@/utils/orderStatus'
 
 // Without a live socket the boards poll briskly; with one, changes arrive as
 // they happen and the slow poll is only a safety net for a missed message.
@@ -158,7 +159,11 @@ export const useOrdersStore = defineStore('orders', () => {
     const edit = { id: ++editSeq, apply }
     pendingEdits.set(orderId, [...(pendingEdits.get(orderId) || []), edit])
     const current = orders.value.find((o) => o.id === orderId)
+    const before = new Map(current?.items.map((i) => [i.id, i.status]))
     if (current) replaceOrder(current)
+    const touched = new Set(
+      orders.value.find((o) => o.id === orderId)?.items.filter((i) => i.status !== before.get(i.id)).map((i) => i.id),
+    )
 
     const settle = () => {
       const rest = (pendingEdits.get(orderId) || []).filter((e) => e.id !== edit.id)
@@ -173,6 +178,18 @@ export const useOrdersStore = defineStore('orders', () => {
       return updated
     } catch (err) {
       settle()
+      if (err === UNDONE) {
+        // Taken back before it was sent: put the items back right away.
+        const shown = orders.value.find((o) => o.id === orderId)
+        if (shown) {
+          replaceOrder({
+            ...shown,
+            items: shown.items.map((i) => (touched.has(i.id) ? { ...i, status: before.get(i.id) } : i)),
+          })
+        }
+        refresh({ silent: true })
+        return null
+      }
       showActionError(err)
       refresh({ silent: true }) // back to the server's truth
       throw err
@@ -185,8 +202,10 @@ export const useOrdersStore = defineStore('orders', () => {
     actionErrorTimer = setTimeout(() => (actionError.value = null), 5000)
   }
 
-  function advance(order, status, board = null) {
-    const from = CASCADE[status] || []
+  // `hold`: a promise to wait for before sending (see useUndo).
+  function advance(order, status, board = null, itemIds = null, { hold = null } = {}) {
+    // From a board, only what is ready can be delivered.
+    const from = board && status === 'served' ? ['ready'] : CASCADE[status] || []
     const target = ITEM_TARGET[status]
     const apply = (o) => ({
       ...o,
@@ -194,10 +213,18 @@ export const useOrdersStore = defineStore('orders', () => {
       // derives the order status from them, so leave it to the response.
       status: board ? o.status : status,
       items: o.items.map((i) =>
-        target && from.includes(i.status) && (!board || onBoard(i, board)) ? { ...i, status: target } : i,
+        target &&
+        from.includes(i.status) &&
+        (!board || boardCovers(i, board, status)) &&
+        (!itemIds || itemIds.includes(i.id))
+          ? { ...i, status: target }
+          : i,
       ),
     })
-    return optimistic(order.id, apply, () => updateOrderStatus(order.id, status, board))
+    return optimistic(order.id, apply, async () => {
+      await hold
+      return updateOrderStatus(order.id, status, board, itemIds)
+    })
   }
 
   // Advance a single item; the API returns the refreshed parent order.

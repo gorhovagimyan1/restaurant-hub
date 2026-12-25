@@ -112,7 +112,7 @@ class OrderController extends Controller
         );
 
         if ($board = $request->validated('board')) {
-            return $this->advanceBoard($order, $status, $board);
+            return $this->advanceBoard($order, $status, $board, $request->validated('items'));
         }
 
         // Re-applying the current status is a no-op, so a double-tap on the
@@ -160,11 +160,13 @@ class OrderController extends Controller
     }
 
     /**
-     * A board's whole-order shortcut: move only the items that board prepares
-     * (kitchen: food; bar: drinks and ready-to-serve items), then let the order
-     * status follow from its items, as it does for single-item changes.
+     * A board's whole-order shortcut: move only the items that board handles
+     * (see PrepStation::forBoard), then let the order status follow from its
+     * items, as it does for single-item changes.
+     *
+     * @param  array<int, int>|null  $itemIds  limit it to these items
      */
-    private function advanceBoard(Order $order, OrderStatus $status, string $board): JsonResponse
+    private function advanceBoard(Order $order, OrderStatus $status, string $board, ?array $itemIds): JsonResponse
     {
         abort_unless(
             in_array($status, [OrderStatus::Preparing, OrderStatus::Ready, OrderStatus::Served], true),
@@ -172,10 +174,10 @@ class OrderController extends Controller
             __('This action is not available from a board.'),
         );
 
-        $stations = array_map(fn (PrepStation $s) => $s->value, PrepStation::forBoard($board));
+        $stations = array_map(fn (PrepStation $s) => $s->value, PrepStation::forBoard($board, $status));
 
-        DB::transaction(function () use ($order, $status, $stations) {
-            $this->cascadeToItems($order, $status, $stations);
+        DB::transaction(function () use ($order, $status, $stations, $itemIds) {
+            $this->cascadeToItems($order, $status, $stations, $itemIds);
             $order->syncStatusFromItems();
         });
 
@@ -191,8 +193,11 @@ class OrderController extends Controller
      * Move the order's items forward to match a whole-order action (so
      * "mark all ready" also marks each dish ready). Items already further
      * along are left as-is.
+     *
+     * From a board ($stations given), only what is ready can be delivered: a
+     * cocktail nobody has made yet must not vanish along with the cola.
      */
-    private function cascadeToItems(Order $order, OrderStatus $status, ?array $stations = null): void
+    private function cascadeToItems(Order $order, OrderStatus $status, ?array $stations = null, ?array $itemIds = null): void
     {
         $P = OrderItemStatus::Pending;
         $C = OrderItemStatus::Preparing;
@@ -202,7 +207,7 @@ class OrderController extends Controller
         $map = [
             OrderStatus::Preparing->value => ['from' => [$P], 'to' => $C],
             OrderStatus::Ready->value => ['from' => [$P, $C], 'to' => $R],
-            OrderStatus::Served->value => ['from' => [$P, $C, $R], 'to' => $S],
+            OrderStatus::Served->value => ['from' => $stations === null ? [$P, $C, $R] : [$R], 'to' => $S],
             OrderStatus::Cancelled->value => ['from' => [$P, $C, $R, $S], 'to' => OrderItemStatus::Cancelled],
         ];
 
@@ -215,6 +220,7 @@ class OrderController extends Controller
         $order->items()
             ->whereIn('status', array_map(fn (OrderItemStatus $s) => $s->value, $config['from']))
             ->when($stations !== null, fn ($q) => $q->whereIn('prep_station', $stations))
+            ->when($itemIds !== null, fn ($q) => $q->whereIn('id', $itemIds))
             ->update(['status' => $config['to']->value]);
     }
 

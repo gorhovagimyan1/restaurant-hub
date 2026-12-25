@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/vue'
+import { isReloading, isStaleChunk } from '@/services/errorHandling'
 
 // Error tracking, tracing and Session Replay for the SPA (Sentry project
 // orderrest-frontend). Off unless the build was given VITE_SENTRY_DSN.
@@ -31,6 +32,9 @@ export function initSentry(app, router) {
     replaysSessionSampleRate: environment === 'production' ? 0.05 : 0,
     replaysOnErrorSampleRate: 1.0,
     enableLogs: true,
+    // A tab from before a deploy, already reloading itself: nothing to fix.
+    // If the reload doesn't help, the next failure is reported.
+    beforeSend: (event, hint) => (isReloading() && isStaleChunk(hint.originalException) ? null : event),
   })
 }
 

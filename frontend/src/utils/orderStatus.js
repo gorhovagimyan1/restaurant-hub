@@ -104,8 +104,7 @@ export function itemStatusMeta(status) {
   return ITEM_STATUS[status] || ITEM_STATUS.pending
 }
 
-// Which item stations each staff board shows (waiters run the bar board, and
-// pick up ready-to-serve items there).
+// Which item stations each staff board prepares.
 export const BOARD_STATIONS = {
   kitchen: ['kitchen'],
   bar: ['bar', 'ready'],
@@ -113,6 +112,12 @@ export const BOARD_STATIONS = {
 
 export function onBoard(item, board) {
   return (BOARD_STATIONS[board] || []).includes(item.prep_station || 'kitchen')
+}
+
+// Whether a board's whole-order action touches an item. Mirrors the server's
+// PrepStation::forBoard: waiters run the bar board and carry everything.
+export function boardCovers(item, board, status) {
+  return (board === 'bar' && status === 'served') || onBoard(item, board)
 }
 
 export function nextItemStep(status) {

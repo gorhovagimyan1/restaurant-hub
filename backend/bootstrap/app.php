@@ -3,7 +3,10 @@
 use App\Helpers\ApiResponse;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\LostConnectionDetector;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -52,6 +55,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         // Report unhandled exceptions to Sentry (a no-op without SENTRY_LARAVEL_DSN).
         Integration::handles($exceptions);
+
+        // While the database is unreachable every request, worker and scheduled
+        // command fails the same way: one alert per 10 minutes says it all.
+        $exceptions->throttle(fn (QueryException $e) => (new LostConnectionDetector)->causedByLostConnection($e)
+            ? Limit::perMinutes(10, 1)->by('database-unreachable')
+            : null);
 
         // Render every exception on API/JSON requests using the standard envelope.
         $exceptions->render(function (Throwable $e, Request $request) {

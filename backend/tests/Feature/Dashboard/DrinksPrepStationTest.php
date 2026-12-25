@@ -201,20 +201,70 @@ class DrinksPrepStationTest extends TestCase
         $this->assertSame(OrderItemStatus::Pending, $this->item($order, $this->cocktail)->status);
     }
 
-    public function test_bar_deliver_all_covers_bar_and_ready_items_only(): void
+    public function test_delivering_from_a_board_only_covers_what_is_ready(): void
     {
         $order = $this->order($this->burger, $this->cocktail, $this->cola);
 
         $this->boardAction($order, 'served', 'bar')->assertOk();
 
-        $this->assertSame(OrderItemStatus::Served, $this->item($order, $this->cocktail)->status);
+        // The cocktail isn't made yet, so it stays on the board.
         $this->assertSame(OrderItemStatus::Served, $this->item($order, $this->cola)->status);
+        $this->assertSame(OrderItemStatus::Pending, $this->item($order, $this->cocktail)->status);
         $this->assertSame(OrderItemStatus::Pending, $this->item($order, $this->burger)->status);
         $this->assertSame(OrderStatus::Preparing, $order->fresh()->status);
 
-        // Once the kitchen delivers too, the whole order is served.
+        // Nor can the kitchen deliver what it hasn't cooked.
         $this->boardAction($order, 'served', 'kitchen')->assertOk();
+        $this->assertSame(OrderItemStatus::Pending, $this->item($order, $this->burger)->status);
+    }
+
+    public function test_waiters_deliver_kitchen_dishes_from_the_bar_board(): void
+    {
+        $order = $this->order($this->burger, $this->cola);
+        $this->boardAction($order, 'ready', 'kitchen')->assertOk();
+
+        $this->boardAction($order, 'served', 'bar')->assertOk();
+
+        $this->assertSame(OrderItemStatus::Served, $this->item($order, $this->burger)->status);
         $this->assertSame(OrderStatus::Served, $order->fresh()->status);
+    }
+
+    public function test_the_kitchen_does_not_deliver_drinks(): void
+    {
+        $order = $this->order($this->burger, $this->cola);
+        $this->boardAction($order, 'ready', 'kitchen')->assertOk();
+
+        $this->boardAction($order, 'served', 'kitchen')->assertOk();
+
+        $this->assertSame(OrderItemStatus::Served, $this->item($order, $this->burger)->status);
+        $this->assertSame(OrderItemStatus::Ready, $this->item($order, $this->cola)->status);
+    }
+
+    public function test_delivery_can_be_limited_to_the_items_on_screen(): void
+    {
+        $order = $this->order($this->burger, $this->cola);
+        // Becomes ready after the waiter's screen last refreshed.
+        $this->boardAction($order, 'ready', 'kitchen')->assertOk();
+
+        $this->actingAs($this->waiter, 'sanctum')
+            ->patchJson("/api/dashboard/orders/{$order->id}/status", [
+                'status' => 'served',
+                'board' => 'bar',
+                'items' => [$this->item($order, $this->cola)->id],
+            ])
+            ->assertOk();
+
+        $this->assertSame(OrderItemStatus::Served, $this->item($order, $this->cola)->status);
+        $this->assertSame(OrderItemStatus::Ready, $this->item($order, $this->burger)->status);
+    }
+
+    public function test_items_need_a_board(): void
+    {
+        $order = $this->order($this->cola);
+
+        $this->actingAs($this->waiter, 'sanctum')
+            ->patchJson("/api/dashboard/orders/{$order->id}/status", ['status' => 'served', 'items' => [1]])
+            ->assertStatus(422);
     }
 
     public function test_boards_cannot_cancel_or_complete_orders(): void
