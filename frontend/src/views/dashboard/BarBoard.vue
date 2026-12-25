@@ -3,12 +3,13 @@ import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { intlLocale } from '@/i18n'
-import { Bell, BellOff, Check, ConciergeBell, GlassWater } from 'lucide-vue-next'
+import { Bell, BellOff, Check, ConciergeBell, GlassWater, Undo2 } from 'lucide-vue-next'
 import { useOrdersStore } from '@/stores/orders'
 import ServiceCallsBanner from '@/components/dashboard/ServiceCallsBanner.vue'
 import StockAlertsBanner from '@/components/dashboard/StockAlertsBanner.vue'
 import { useChime } from '@/composables/useChime'
 import { useTicketClock } from '@/composables/useTicketClock'
+import { useUndo } from '@/composables/useUndo'
 
 // The waiters' screen, split by the two jobs they do: drinks to make, and
 // everything (kitchen dishes included) that is ready to go to a table.
@@ -17,6 +18,7 @@ const store = useOrdersStore()
 const { kitchen, loading, error, actionError, freshIds, lastUpdated } = storeToRefs(store)
 const { soundOn, chime } = useChime()
 const { elapsed, urgencyClass } = useTicketClock()
+const { pending, run, undo } = useUndo()
 
 const tab = ref('make') // phones show one list at a time
 
@@ -83,18 +85,20 @@ const lastUpdatedLabel = computed(() =>
   lastUpdated.value ? lastUpdated.value.toLocaleTimeString(intlLocale()) : '—',
 )
 
-async function markDone(order, item) {
+const tableName = (order) => order.table?.name || t('orders.table')
+
+function markDone(order, item) {
   store.acknowledge(order.id)
-  try {
-    await store.advanceItem(order, item, 'ready')
-  } catch {
-    // the store shows why and restores the item
-  }
+  run(`${tableName(order)}: ${item.quantity}× ${item.product_name} · ${t('orders.itemStatus.ready')}`, (hold) =>
+    store.advance(order, 'ready', 'bar', [item.id], { hold }),
+  )
 }
 
-async function deliver(card) {
-  await Promise.allSettled(
-    card.parts.map(({ order, itemIds }) => store.advance(order, 'served', 'bar', itemIds)),
+function deliver(card) {
+  run(`${tableName(card.oldest)} · ${t('orders.delivered')}`, (hold) =>
+    Promise.allSettled(
+      card.parts.map(({ order, itemIds }) => store.advance(order, 'served', 'bar', itemIds, { hold })),
+    ),
   )
 }
 
@@ -253,6 +257,20 @@ onBeforeUnmount(() => store.stop())
           </article>
         </div>
       </section>
+    </div>
+
+    <!-- Keeps the last card clear of the undo bar -->
+    <div v-if="pending" class="h-20" />
+    <div v-if="pending" class="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4" role="status">
+      <div class="pointer-events-auto flex max-w-full items-center gap-3 rounded-xl bg-stone-100 py-1.5 pl-4 pr-1.5 text-stone-900 shadow-lg">
+        <span class="min-w-0 truncate text-sm font-medium">{{ pending.label }}</span>
+        <button
+          class="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg bg-stone-900 px-4 text-sm font-bold text-white transition hover:bg-stone-700"
+          @click="undo"
+        >
+          <Undo2 :size="16" /> {{ t('orders.undo') }}
+        </button>
+      </div>
     </div>
   </div>
 </template>
