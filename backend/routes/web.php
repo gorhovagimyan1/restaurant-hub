@@ -14,7 +14,9 @@ Route::get('/{path?}', function () {
 
     return response()->file($spa, ['Cache-Control' => 'no-cache']);
 })
-    ->where('path', '^(?!api(/|$)|storage/|up$).*$')
+    // Existing /assets files never get here (the web server sends them), so one
+    // that does is gone, e.g. from before a deploy: a 404, not the page shell.
+    ->where('path', '^(?!api(/|$)|storage/|assets/|up$).*$')
     // Static shell: no session, cookies or CSRF, so a page load never hits the DB.
     ->withoutMiddleware([
         \Illuminate\Cookie\Middleware\EncryptCookies::class,
