@@ -10,15 +10,21 @@ const RELOAD_KEY = 'or_chunk_reload_at'
 // After a deploy, a tab opened earlier asks for page files that no longer
 // exist. Loading the new version fixes it, so reload, at most once a minute
 // so a real outage can't loop.
-function isStaleChunk(err) {
+export function isStaleChunk(err) {
   const msg = String(err?.message || err || '')
   return /dynamically imported module|Importing a module script failed|error loading dynamically imported module|Failed to fetch dynamically/i.test(msg)
 }
+
+let reloading = false
+
+// Whether this page is already on its way to the new version.
+export const isReloading = () => reloading
 
 function reloadOnce(to) {
   const last = Number(sessionStorage.getItem(RELOAD_KEY) || 0)
   if (Date.now() - last < 60_000) return false
   sessionStorage.setItem(RELOAD_KEY, String(Date.now()))
+  reloading = true
   window.location.assign(to || window.location.href)
   return true
 }

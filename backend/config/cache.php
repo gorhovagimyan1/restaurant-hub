@@ -17,6 +17,12 @@ return [
 
     'default' => env('CACHE_STORE', 'database'),
 
+    // Rate-limit counters (throttle:*) live in files, not the database: they
+    // change on nearly every request, and a slow or absent database must not
+    // hold up requests just to count them. Works because the app runs as one
+    // replica; with more, point this at a shared store such as Redis.
+    'limiter' => env('CACHE_LIMITER', 'file'),
+
     /*
     |--------------------------------------------------------------------------
     | Cache Stores
