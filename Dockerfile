@@ -45,7 +45,7 @@ RUN composer dump-autoload --optimize --no-dev --no-interaction \
 # SPA: hashed assets are served as static files; index.html is returned by
 # the catch-all route in routes/web.php.
 COPY --from=frontend /frontend/dist/assets ./public/assets
-COPY --from=frontend /frontend/dist/favicon.ico ./public/favicon.ico
+COPY --from=frontend /frontend/dist/favicon.ico /frontend/dist/favicon.svg /frontend/dist/apple-touch-icon.png ./public/
 COPY --from=frontend /frontend/dist/index.html ./resources/spa/index.html
 
 COPY docker/Caddyfile /etc/frankenphp/Caddyfile

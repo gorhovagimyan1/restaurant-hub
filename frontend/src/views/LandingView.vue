@@ -17,6 +17,7 @@ import {
 } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue'
+import BrandLogo from '@/components/ui/BrandLogo.vue'
 
 // Public homepage at orderrest.com: what OrderRest is, and the way in.
 // Diners never land here; the router sends an active table session back to
@@ -60,10 +61,7 @@ const secondaryButton =
     <header class="sticky top-0 z-40 border-b border-hairline/70 bg-surface/80 backdrop-blur">
       <div class="mx-auto flex max-w-6xl items-center gap-4 px-5 py-3.5">
         <RouterLink to="/" class="flex items-center gap-2.5">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-white shadow-[0_6px_16px_-6px_rgba(5,150,105,0.8)]">
-            <UtensilsCrossed :size="18" :stroke-width="2.25" />
-          </span>
-          <span class="text-base font-bold tracking-tight text-ink-900">OrderRest</span>
+          <BrandLogo class="h-9" />
         </RouterLink>
 
         <nav class="ml-6 hidden items-center gap-6 text-sm font-medium text-ink-500 md:flex">
@@ -245,9 +243,7 @@ const secondaryButton =
     <footer class="border-t border-hairline">
       <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm text-ink-400 sm:flex-row">
         <div class="flex items-center gap-2">
-          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-accent-500 text-white">
-            <UtensilsCrossed :size="14" />
-          </span>
+          <BrandLogo variant="mark" class="h-8" />
           <span>© {{ year }} OrderRest. {{ t('landing.footer.rights') }}</span>
         </div>
         <div class="flex items-center gap-4">

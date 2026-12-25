@@ -1,7 +1,8 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
-import { UtensilsCrossed, BookOpen, QrCode, LineChart } from 'lucide-vue-next'
+import { BookOpen, QrCode, LineChart } from 'lucide-vue-next'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue'
+import BrandLogo from '@/components/ui/BrandLogo.vue'
 
 const { t } = useI18n()
 
@@ -30,12 +31,7 @@ const features = [
         <div class="absolute bottom-0 right-0 h-96 w-96 translate-x-1/3 translate-y-1/3 rounded-full bg-accent-400/30 blur-3xl"></div>
       </div>
 
-      <div class="relative flex items-center gap-3">
-        <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25 backdrop-blur">
-          <UtensilsCrossed :size="22" />
-        </span>
-        <span class="text-lg font-bold tracking-tight">OrderRest</span>
-      </div>
+      <BrandLogo variant="white" class="relative h-12 self-start" />
 
       <div class="relative">
         <h2 class="max-w-md text-4xl font-extrabold leading-tight tracking-tight">
@@ -61,12 +57,7 @@ const features = [
       </div>
       <div class="w-full max-w-sm">
         <!-- Compact brand mark for mobile where the panel is hidden. -->
-        <div class="mb-8 flex items-center gap-2 lg:hidden">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-white">
-            <UtensilsCrossed :size="18" />
-          </span>
-          <span class="font-bold tracking-tight text-ink-900">OrderRest</span>
-        </div>
+        <BrandLogo class="mb-8 h-10 lg:hidden" />
 
         <h1 v-if="title" class="text-2xl font-bold tracking-tight text-ink-900">{{ title }}</h1>
         <p v-if="subtitle" class="mt-1 text-sm text-ink-500">{{ subtitle }}</p>
