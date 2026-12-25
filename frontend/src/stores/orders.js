@@ -4,7 +4,7 @@ import { fetchOrders, updateOrderStatus, updateOrderItemStatus } from '@/service
 import { settleTable, fetchServiceCalls, acknowledgeCall } from '@/services/tables'
 import { subscribeToBoard } from '@/services/realtime'
 import i18n from '@/i18n'
-import { isKitchen, isOpen, onBoard } from '@/utils/orderStatus'
+import { isKitchen, isOpen, boardCovers } from '@/utils/orderStatus'
 
 // Without a live socket the boards poll briskly; with one, changes arrive as
 // they happen and the slow poll is only a safety net for a missed message.
@@ -185,8 +185,9 @@ export const useOrdersStore = defineStore('orders', () => {
     actionErrorTimer = setTimeout(() => (actionError.value = null), 5000)
   }
 
-  function advance(order, status, board = null) {
-    const from = CASCADE[status] || []
+  function advance(order, status, board = null, itemIds = null) {
+    // From a board, only what is ready can be delivered.
+    const from = board && status === 'served' ? ['ready'] : CASCADE[status] || []
     const target = ITEM_TARGET[status]
     const apply = (o) => ({
       ...o,
@@ -194,10 +195,15 @@ export const useOrdersStore = defineStore('orders', () => {
       // derives the order status from them, so leave it to the response.
       status: board ? o.status : status,
       items: o.items.map((i) =>
-        target && from.includes(i.status) && (!board || onBoard(i, board)) ? { ...i, status: target } : i,
+        target &&
+        from.includes(i.status) &&
+        (!board || boardCovers(i, board, status)) &&
+        (!itemIds || itemIds.includes(i.id))
+          ? { ...i, status: target }
+          : i,
       ),
     })
-    return optimistic(order.id, apply, () => updateOrderStatus(order.id, status, board))
+    return optimistic(order.id, apply, () => updateOrderStatus(order.id, status, board, itemIds))
   }
 
   // Advance a single item; the API returns the refreshed parent order.

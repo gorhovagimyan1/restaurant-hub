@@ -7,7 +7,8 @@ namespace App\Enums;
 /**
  * Where an order item is prepared, which decides the board it shows on.
  *
- * - Kitchen: cooked (food, desserts) — Kitchen Board.
+ * - Kitchen: cooked (food, desserts) — Kitchen Board, then the Bar Board's
+ *   "To serve" list once ready.
  * - Bar: made by the bar or waiters (cocktails, coffee, fresh juice) — Bar Board.
  * - Ready: nothing to prepare (bottled drinks, a shot) — starts as ready, so
  *   the waiter only has to bring it; listed on the Bar Board for pick-up.
@@ -24,16 +25,16 @@ enum PrepStation: string
     }
 
     /**
-     * The stations a staff board covers. Waiters run the Bar Board, which is
-     * also where they pick up ready-to-serve items.
+     * The stations a staff board's action covers. Waiters run the Bar Board:
+     * they make its drinks, but carry everything, the kitchen's dishes included.
      *
      * @return array<int, self>
      */
-    public static function forBoard(string $board): array
+    public static function forBoard(string $board, OrderStatus $action): array
     {
         return match ($board) {
             'kitchen' => [self::Kitchen],
-            'bar' => [self::Bar, self::Ready],
+            'bar' => $action === OrderStatus::Served ? self::cases() : [self::Bar, self::Ready],
             default => [],
         };
     }
