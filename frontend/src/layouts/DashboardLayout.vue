@@ -16,7 +16,6 @@ import {
   Users,
   Settings,
   ExternalLink,
-  UtensilsCrossed,
   LogOut,
   Menu as MenuIcon,
   X,
@@ -26,6 +25,7 @@ import { useDashboardStore } from '@/stores/dashboard'
 import { useBillingStore } from '@/stores/billing'
 import TrialBanner from '@/components/dashboard/TrialBanner.vue'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue'
+import BrandLogo from '@/components/ui/BrandLogo.vue'
 import StockAlertsBanner from '@/components/dashboard/StockAlertsBanner.vue'
 
 const { t } = useI18n()
@@ -155,11 +155,7 @@ async function logout() {
           class="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-hairline bg-surface px-3 py-2.5 shadow-[0_1px_2px_rgb(16_21_28/0.04)] transition hover:border-brand-200 hover:shadow-[0_6px_18px_-10px_rgb(5_150_105/0.45)]"
           :title="t('shell.goOverview', { name: restaurant?.name || t('auth.brand') })"
         >
-          <span
-            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-white shadow-[0_6px_16px_-6px_rgba(5,150,105,0.8)]"
-          >
-            <UtensilsCrossed :size="18" :stroke-width="2.25" />
-          </span>
+          <BrandLogo variant="mark" class="h-10" />
           <span class="min-w-0 flex-1">
             <span class="block truncate text-sm font-semibold text-ink-900">
               {{ restaurant?.name || t('auth.brand') }}

@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { storeToRefs } from 'pinia'
 import {
-  UtensilsCrossed,
   Check,
   ArrowLeft,
   ArrowRight,
@@ -19,6 +18,7 @@ import { useBillingStore } from '@/stores/billing'
 import { startCheckout } from '@/services/billing'
 import { formatPrice } from '@/utils/format'
 import { intlLocale } from '@/i18n'
+import BrandLogo from '@/components/ui/BrandLogo.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -148,14 +148,7 @@ onBeforeUnmount(() => clearTimeout(pollTimer))
     <div class="mx-auto w-full max-w-2xl">
       <!-- Brand -->
       <div class="mb-8 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <span
-            class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 text-white shadow-[0_6px_16px_-6px_rgba(5,150,105,0.8)]"
-          >
-            <UtensilsCrossed :size="20" :stroke-width="2.25" />
-          </span>
-          <span class="font-semibold tracking-tight text-ink-900">OrderRest</span>
-        </div>
+        <BrandLogo class="h-10" />
         <button
           class="flex items-center gap-1.5 text-sm text-ink-500 transition hover:text-ink-800"
           @click="signOut"
