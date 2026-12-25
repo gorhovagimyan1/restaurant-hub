@@ -41,6 +41,12 @@ export function useUndo() {
     timer = setTimeout(flush, WINDOW)
   }
 
+  // For changes that need no undo: sent at once, after any still waiting.
+  function runNow(change) {
+    flush()
+    queue = Promise.allSettled([queue, change(queue)])
+  }
+
   // Phones pause timers in the background, so don't leave a change waiting.
   const onHide = () => document.hidden && flush()
   onMounted(() => document.addEventListener('visibilitychange', onHide))
@@ -49,5 +55,5 @@ export function useUndo() {
     flush()
   })
 
-  return { pending, run, undo }
+  return { pending, run, runNow, undo }
 }
