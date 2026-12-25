@@ -8,11 +8,12 @@ mkdir -p storage/app/public storage/framework/cache storage/framework/sessions \
          storage/framework/views storage/logs
 php artisan storage:link --force >/dev/null 2>&1 || true
 
-# MySQL may still be booting (or restarting) when this container starts.
+# MySQL may still be booting (or restarting) when this container starts. The
+# check never writes, and each try is cut off so a stuck disk can't hang it.
 i=0
-until php artisan db:show >/dev/null 2>&1; do
+until timeout 10 php artisan app:database-ready >/dev/null 2>&1; do
   i=$((i + 1))
-  [ "$i" -ge 30 ] && { echo "Database not reachable after 60s" >&2; exit 1; }
+  [ "$i" -ge 30 ] && { echo "Database not reachable after 30 tries" >&2; exit 1; }
   echo "Waiting for database..."
   sleep 2
 done
