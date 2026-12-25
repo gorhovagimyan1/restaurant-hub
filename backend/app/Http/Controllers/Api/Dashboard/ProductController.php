@@ -14,6 +14,7 @@ use App\Models\Restaurant;
 use App\Services\Stock\StockService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
@@ -26,7 +27,7 @@ class ProductController extends Controller
 
         $products = $restaurant->products()
             ->when($request->filled('category_id'), fn ($query) => $query->where('category_id', $request->integer('category_id')))
-            ->with('images')
+            ->with(['images', 'category'])
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
             ->orderBy('sort_order')
@@ -41,7 +42,8 @@ class ProductController extends Controller
         $restaurant = $this->currentRestaurant($request);
         $this->assertCategoryOwned($restaurant, $request->integer('category_id'));
 
-        $product = $restaurant->products()->create($this->withDailyStart($restaurant, $request->validated(), $stock));
+        $data = $this->stockData($restaurant, $request->validated(), $request->integer('category_id'));
+        $product = $restaurant->products()->create($this->withDailyStart($restaurant, $data, $stock));
 
         return ApiResponse::created(
             new ProductResource($product->load('images')),
@@ -58,18 +60,27 @@ class ProductController extends Controller
             $this->assertCategoryOwned($restaurant, $request->integer('category_id'));
         }
 
-        $product->update($this->withDailyStart($restaurant, $request->validated(), $stock, $product));
+        $data = $this->stockData($restaurant, $request->validated(), $request->integer('category_id') ?: $product->category_id);
+
+        // Putting a switched-off dish back on the menu means it can be ordered.
+        if (($data['is_available'] ?? false) && ! $product->is_available) {
+            $data['sold_out_until'] = null;
+        }
+
+        $product->update($this->withDailyStart($restaurant, $data, $stock, $product));
 
         return ApiResponse::success(
-            new ProductResource($product->load('images')),
+            new ProductResource($product->load(['images', 'category'])),
             'Product updated.',
         );
     }
 
     /**
      * Update many products' stock in one go (the "Update stock" button).
-     * A null quantity stops tracking that product. Manual edits don't send
-     * low-stock alerts: the person editing is already looking at the numbers.
+     * `stock_quantity` replaces the count (null stops tracking the product,
+     * daily refill included); `add` puts a delivery on top of what is left, so
+     * orders placed meanwhile aren't lost. Manual edits don't send low-stock
+     * alerts: the person editing is already looking at the numbers.
      */
     public function updateStock(UpdateStockRequest $request): JsonResponse
     {
@@ -79,20 +90,34 @@ class ProductController extends Controller
         $products = DB::transaction(function () use ($restaurant, $items) {
             $products = $restaurant->products()
                 ->whereIn('id', $items->keys())
+                ->whereHas('category', fn ($q) => $q->where('counts_stock', true))
+                ->with(['category', 'images'])
+                ->orderBy('id')
                 ->lockForUpdate()
                 ->get();
 
             abort_unless($products->count() === $items->count(), 422, 'One of the products is invalid.');
 
             foreach ($products as $product) {
-                $product->update(['stock_quantity' => $items[$product->id]['stock_quantity'] ?? null]);
+                $item = $items[$product->id];
+                $add = (int) ($item['add'] ?? 0);
+                $count = array_key_exists('stock_quantity', $item) ? $item['stock_quantity'] : $product->stock_quantity;
+
+                if ($add > 0) {
+                    $count = min(100000, (int) $count + $add);
+                }
+
+                $product->update([
+                    'stock_quantity' => $count,
+                    ...($count === null ? ['daily_stock' => null] : []),
+                ]);
             }
 
             return $products;
         });
 
         return ApiResponse::success(
-            ProductResource::collection($products->load('images')),
+            ProductResource::collection($products),
             'Stock updated.',
         );
     }
@@ -122,6 +147,27 @@ class ProductController extends Controller
         $product->delete();
 
         return ApiResponse::success(null, 'Product deleted.');
+    }
+
+    /**
+     * Stock settings only apply in categories that count portions; elsewhere
+     * they are ignored. "Don't count" also ends the daily refill, or the count
+     * would be back the next morning.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function stockData(Restaurant $restaurant, array $data, int $categoryId): array
+    {
+        if (! $restaurant->categories()->whereKey($categoryId)->value('counts_stock')) {
+            return Arr::except($data, ['stock_quantity', 'low_stock_threshold', 'daily_stock']);
+        }
+
+        if (array_key_exists('stock_quantity', $data) && $data['stock_quantity'] === null && ! isset($data['daily_stock'])) {
+            $data['daily_stock'] = null;
+        }
+
+        return $data;
     }
 
     /**

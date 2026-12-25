@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
 /**
- * Portion counts for products that opt in to stock tracking
- * (`products.stock_quantity` not null). Untracked products pass straight
+ * Portion counts for products that opt in to stock tracking: a count of their
+ * own, in a category that counts portions. Untracked products pass straight
  * through. The numbers are staff-only; guests only ever see "sold out".
  */
 class StockService
@@ -41,7 +41,7 @@ class StockService
         $products = Product::query()
             ->where('restaurant_id', $restaurant->id)
             ->whereIn('id', $wanted->keys())
-            ->whereNotNull('stock_quantity')
+            ->tracked()
             ->orderBy('id')
             ->lockForUpdate()
             ->get();
@@ -76,6 +76,18 @@ class StockService
         return Carbon::now($restaurant->timezone ?: config('app.timezone'))
             ->subHours((int) config('stock.reset_hour'))
             ->toDateString();
+    }
+
+    /**
+     * When the restaurant's next business day starts, which is when a dish
+     * marked "sold out today" returns to the menu.
+     */
+    public function nextBusinessDay(Restaurant $restaurant): Carbon
+    {
+        return Carbon::parse($this->businessDate($restaurant), $restaurant->timezone ?: config('app.timezone'))
+            ->addDay()
+            ->setTime((int) config('stock.reset_hour'), 0)
+            ->utc();
     }
 
     /**
@@ -114,7 +126,8 @@ class StockService
     public function lowItems(Restaurant $restaurant): Collection
     {
         return $restaurant->products()
-            ->whereNotNull('stock_quantity')
+            ->tracked()
+            ->with('category')
             ->orderBy('stock_quantity')
             ->orderBy('name')
             ->get()
@@ -136,7 +149,7 @@ class StockService
 
             Product::query()
                 ->whereKey($productId)
-                ->whereNotNull('stock_quantity')
+                ->tracked()
                 ->increment('stock_quantity', (int) $group->sum('quantity'));
         }
     }

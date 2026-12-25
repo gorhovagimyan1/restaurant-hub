@@ -27,6 +27,8 @@ class StoreCategoryRequest extends FormRequest
             // Defaults to the catalog option's (or kitchen) when left out.
             'prep_station' => ['sometimes', 'string', Rule::in(\App\Enums\PrepStation::values())],
             'is_alcoholic' => ['sometimes', 'boolean'],
+            // New categories: on for "ready to serve" when left out.
+            'counts_stock' => ['sometimes', 'boolean'],
             'is_active' => ['boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ];

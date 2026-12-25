@@ -19,8 +19,10 @@ class UpdateStockRequest extends FormRequest
         return [
             'items' => ['required', 'array', 'min:1', 'max:500'],
             'items.*.id' => ['required', 'integer', 'distinct'],
-            // null = stop tracking this product.
+            // The new count; null = stop tracking this product.
             'items.*.stock_quantity' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            // A delivery, added to whatever is left by now.
+            'items.*.add' => ['sometimes', 'integer', 'min:1', 'max:100000'],
         ];
     }
 }

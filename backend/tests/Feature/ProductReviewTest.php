@@ -241,6 +241,7 @@ class ProductReviewTest extends TestCase
     public function test_sold_out_dishes_are_left_out_of_best_choices(): void
     {
         $this->rate($this->cake, 3, 5);
+        $this->category->update(['counts_stock' => true]);
         $this->cake->update(['stock_quantity' => 0]);
 
         $this->assertSame([], $this->menu()['best_choices']);

@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\Dashboard\OrderItemController;
 use App\Http\Controllers\Api\Dashboard\OnboardingController;
 use App\Http\Controllers\Api\Dashboard\OverviewController;
 use App\Http\Controllers\Api\Dashboard\ProductController;
+use App\Http\Controllers\Api\Dashboard\SoldOutController;
 use App\Http\Controllers\Api\Dashboard\ProductImageController;
 use App\Http\Controllers\Api\Dashboard\RealtimeController;
 use App\Http\Controllers\Api\Dashboard\RestaurantImageController;
@@ -219,6 +220,8 @@ Route::prefix('dashboard')->middleware(['auth:sanctum', 'verified.email', 'resta
         Route::get('service-calls', [TableController::class, 'serviceCalls']);
         // Desserts etc. that are running low or out (in-app stock banner).
         Route::get('stock-alerts', [ProductController::class, 'stockAlerts']);
+        // Dishes the kitchen or bar can mark "sold out today".
+        Route::get('sold-out', [SoldOutController::class, 'index']);
         // How the boards connect to the WebSocket server for instant updates.
         Route::get('realtime', [RealtimeController::class, 'show']);
     });
@@ -227,6 +230,8 @@ Route::prefix('dashboard')->middleware(['auth:sanctum', 'verified.email', 'resta
         Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus']);
         // Advance a single item (cook / ready / deliver) independently.
         Route::patch('order-items/{orderItem}/status', [OrderItemController::class, 'updateStatus']);
+        // Ran out of a dish: off the menu until tomorrow (or back on).
+        Route::patch('products/{product}/sold-out', [SoldOutController::class, 'update']);
         // Settle a table's whole bill and free it (payment on leaving).
         Route::post('tables/{table}/settle', [TableController::class, 'settle']);
         // Acknowledge (clear) a table's waiter call.

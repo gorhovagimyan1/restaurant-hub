@@ -125,11 +125,24 @@ export async function updateProduct(id, payload) {
 }
 
 /**
- * Set stock for many products at once. `items` is [{ id, stock_quantity }];
- * a null quantity stops tracking that product.
+ * Update many products' stock at once. Each item is { id } plus
+ * `stock_quantity` (the new count, null = stop counting) and/or `add`
+ * (a delivery, put on top of what is left).
  */
 export async function updateStock(items) {
   const { data } = await http.put('/dashboard/products/stock', { items })
+  return data.data
+}
+
+/** Dishes a board ('kitchen' | 'bar') can mark sold out: [{ id, name, category_id, category, sold_out_today }]. */
+export async function getSoldOutList(board) {
+  const { data } = await http.get('/dashboard/sold-out', { params: { board } })
+  return data.data
+}
+
+/** Take a dish off the menu until the next morning, or put it back now. */
+export async function setSoldOut(id, soldOut) {
+  const { data } = await http.patch(`/dashboard/products/${id}/sold-out`, { sold_out: soldOut })
   return data.data
 }
 
