@@ -42,7 +42,10 @@ export const useOrdersStore = defineStore('orders', () => {
   // Tables asking for a waiter / bill.
   const serviceCalls = ref([])
   const knownCallKeys = ref(new Set())
-  const hasFreshCall = ref(false) // a new waiter call arrived on the latest poll
+  let billTables = new Set() // tables whose bill request was already announced
+  // Counts up with each new waiter call or bill request. A counter, not a
+  // flag: two in a row must be announced twice.
+  const freshCalls = ref(0)
 
   let timer = null
   const actionError = ref(null) // a tapped change the server rejected
@@ -89,6 +92,17 @@ export const useOrdersStore = defineStore('orders', () => {
     )
   })
 
+  // Tables waiting for their bill, with what they ordered and owe.
+  const billRequests = computed(() =>
+    serviceCalls.value
+      .filter((call) => call.bill_requested)
+      .map((call) => {
+        const table = openTables.value.find((o) => o.id === call.id)
+        const items = (table?.orders ?? []).flatMap((o) => o.items).filter((i) => i.status !== 'cancelled')
+        return { id: call.id, name: call.name, total: table?.total ?? null, items }
+      }),
+  )
+
   const done = computed(() => orders.value.filter((order) => !isOpen(order.status)))
   const activeCount = computed(() => kitchen.value.length)
 
@@ -117,8 +131,10 @@ export const useOrdersStore = defineStore('orders', () => {
             fresh = true
             knownCallKeys.value.add(key)
           }
+          if (call.bill_requested && !billTables.has(call.id)) fresh = true
         }
-        hasFreshCall.value = lastUpdated.value ? fresh : false
+        billTables = new Set(calls.filter((c) => c.bill_requested).map((c) => c.id))
+        if (fresh && lastUpdated.value) freshCalls.value++
         serviceCalls.value = calls
       }
 
@@ -315,9 +331,10 @@ export const useOrdersStore = defineStore('orders', () => {
     actionError,
     freshIds,
     serviceCalls,
-    hasFreshCall,
+    freshCalls,
     kitchen,
     openTables,
+    billRequests,
     done,
     activeCount,
     refresh,

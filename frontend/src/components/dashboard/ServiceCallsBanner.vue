@@ -1,20 +1,23 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
-import { watch } from 'vue'
+import { computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { BellRing, ReceiptText } from 'lucide-vue-next'
 import { useOrdersStore } from '@/stores/orders'
 
 const { t } = useI18n()
 
-defineProps({
+const props = defineProps({
   dark: { type: Boolean, default: false },
+  // Off where bill requests have a section of their own (the waiter display).
+  bills: { type: Boolean, default: true },
 })
 
 const store = useOrdersStore()
-const { serviceCalls, hasFreshCall } = storeToRefs(store)
+const { serviceCalls, freshCalls } = storeToRefs(store)
+const calls = computed(() => (props.bills ? serviceCalls.value : serviceCalls.value.filter((c) => c.waiter_called)))
 
-// A distinct two-tone alert when a new waiter call arrives.
+// A distinct two-tone alert when a table calls or asks for the bill.
 function alarm() {
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext
@@ -38,9 +41,7 @@ function alarm() {
   }
 }
 
-watch(hasFreshCall, (fresh) => {
-  if (fresh) alarm()
-})
+watch(freshCalls, alarm)
 
 async function ack(call) {
   try {
@@ -52,7 +53,7 @@ async function ack(call) {
 </script>
 
 <template>
-  <section v-if="serviceCalls.length" class="mb-6">
+  <section v-if="calls.length" class="mb-6">
     <div
       class="rounded-2xl p-4 ring-1"
       :class="dark ? 'bg-red-950/40 ring-red-500/40' : 'bg-red-50 ring-red-200'"
@@ -60,13 +61,13 @@ async function ack(call) {
       <h2 class="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wide" :class="dark ? 'text-red-300' : 'text-red-600'">
         <BellRing :size="16" /> {{ t('banners.serviceCalls') }}
         <span class="animate-pulse rounded-full px-2 py-0.5 text-xs" :class="dark ? 'bg-red-500/30' : 'bg-red-100'">
-          {{ serviceCalls.length }}
+          {{ calls.length }}
         </span>
       </h2>
 
       <div class="flex flex-wrap gap-2">
         <div
-          v-for="call in serviceCalls"
+          v-for="call in calls"
           :key="call.id"
           class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm"
           :class="dark ? 'bg-stone-800' : 'bg-white shadow-sm'"
@@ -75,8 +76,8 @@ async function ack(call) {
             <span class="font-bold" :class="dark ? 'text-white' : 'text-ink-900'">{{ call.name }}</span>
             <span class="ml-2 text-xs" :class="dark ? 'text-ink-400' : 'text-ink-500'">
               <span v-if="call.waiter_called" class="inline-flex items-center gap-1"><BellRing :size="12" /> {{ t('banners.waiter') }}</span>
-              <span v-if="call.waiter_called && call.bill_requested"> · </span>
-              <span v-if="call.bill_requested" class="inline-flex items-center gap-1"><ReceiptText :size="12" /> {{ t('banners.bill') }}</span>
+              <span v-if="bills && call.waiter_called && call.bill_requested"> · </span>
+              <span v-if="bills && call.bill_requested" class="inline-flex items-center gap-1"><ReceiptText :size="12" /> {{ t('banners.bill') }}</span>
             </span>
           </div>
           <button
