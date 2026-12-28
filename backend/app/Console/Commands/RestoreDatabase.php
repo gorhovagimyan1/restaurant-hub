@@ -60,13 +60,21 @@ class RestoreDatabase extends Command
         // a raw newline (PDO::quote escapes it), so splitting there is safe.
         $statements = preg_split('/;\n/', $sql);
         $run = 0;
-        foreach ($statements as $statement) {
-            $statement = trim(preg_replace('/^--.*$/m', '', $statement));
-            if ($statement === '') {
-                continue;
+        // Backups up to 2026-12-28 don't name their time zone; they were made
+        // on Railway, which runs in UTC. Newer ones set it themselves.
+        $timeZone = DB::scalar('SELECT @@session.time_zone');
+        DB::statement("SET time_zone = '+00:00'");
+        try {
+            foreach ($statements as $statement) {
+                $statement = trim(preg_replace('/^--.*$/m', '', $statement));
+                if ($statement === '') {
+                    continue;
+                }
+                DB::unprepared($statement);
+                $run++;
             }
-            DB::unprepared($statement);
-            $run++;
+        } finally {
+            DB::statement('SET time_zone = ?', [$timeZone]);
         }
         $this->info("Restored {$path} into '{$database}' ({$run} statements).");
 

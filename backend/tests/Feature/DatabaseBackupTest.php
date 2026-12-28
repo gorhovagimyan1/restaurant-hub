@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -39,6 +40,30 @@ class DatabaseBackupTest extends TestCase
         $this->assertSame("Ada; DROP TABLE users; --\nLovelace", $ada->fresh()->first_name);
         $this->assertDatabaseMissing('users', ['email' => 'later@example.test']);
         $this->assertTrue(Schema::hasTable('migrations'));
+    }
+
+    public function test_times_survive_a_restore_in_another_time_zone(): void
+    {
+        Storage::fake('backups');
+        $user = User::factory()->create();
+        $moment = fn () => DB::scalar('SELECT UNIX_TIMESTAMP(created_at) FROM users WHERE id = ?', [$user->id]);
+        $before = $moment();
+
+        DB::statement("SET time_zone = '+04:00'");
+        $this->artisan('app:backup-database')->assertSuccessful();
+        DB::statement("SET time_zone = '-03:00'");
+        $this->artisan('app:restore-database', ['path' => 'latest', '--force' => true])->assertSuccessful();
+
+        $this->assertSame($before, $moment());
+        $this->assertSame('-03:00', DB::scalar('SELECT @@session.time_zone'));
+
+        // An older backup, which doesn't name its (UTC) time zone.
+        $disk = Storage::disk('backups');
+        $file = $disk->files('db/testing')[0];
+        $disk->put($file, gzencode(str_replace("SET time_zone = '+00:00';\n", '', gzdecode($disk->get($file)))));
+        $this->artisan('app:restore-database', ['path' => 'latest', '--force' => true])->assertSuccessful();
+
+        $this->assertSame($before, $moment());
     }
 
     public function test_old_backups_are_pruned(): void
