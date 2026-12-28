@@ -251,6 +251,7 @@ Route::prefix('dashboard')->middleware(['auth:sanctum', 'verified.email', 'resta
     Route::middleware('can:tables.manage')->group(function () {
         Route::get('tables', [TableController::class, 'index']);
         Route::post('tables', [TableController::class, 'store']);
+        Route::post('tables/bulk', [TableController::class, 'bulkStore']);
         Route::delete('tables/{table}', [TableController::class, 'destroy']);
     });
 });

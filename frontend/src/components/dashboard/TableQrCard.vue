@@ -1,10 +1,11 @@
 <script setup>
-/* oxlint-disable no-useless-escape -- see printQr(): the `<\/script>` escape is required. */
 import { ref, computed, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import QRCode from 'qrcode'
 import { X } from 'lucide-vue-next'
 import { markOnboarding } from '@/services/dashboard'
+import { useToast } from '@/composables/useToast'
+import { printTableQrs, tableUrl } from '@/utils/tableQr'
 
 const props = defineProps({
   table: { type: Object, required: true },
@@ -13,10 +14,9 @@ const props = defineProps({
 const { t } = useI18n()
 const emit = defineEmits(['delete'])
 
-// The URL a customer lands on after scanning — resolved by /t/:token.
-const orderUrl = computed(() =>
-  props.table.qr_token ? `${window.location.origin}/t/${props.table.qr_token}` : '',
-)
+const toast = useToast()
+
+const orderUrl = computed(() => tableUrl(props.table))
 
 const dataUrl = ref('')
 
@@ -55,33 +55,14 @@ function download() {
   link.click()
 }
 
-const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
-
-function print() {
+async function print() {
   if (!dataUrl.value) return
-  markPrinted()
-  const win = window.open('', '_blank')
-  if (!win) return
-  // The `<\/script>` below MUST keep its backslash: an unescaped closing tag
-  // would terminate this component's own script block when the SFC is parsed.
-  // no-useless-escape flags it and its autofix breaks the build, so the rule
-  // is turned off for this file rather than obeyed.
-  win.document.write(`
-    <html><head><title>${esc(t('tables.printTitle', { name: props.table.name }))}</title>
-    <style>
-      body { font-family: system-ui, sans-serif; text-align:center; padding:40px; }
-      h1 { font-size:28px; margin:0 0 4px; }
-      p { color:#666; margin:0 0 24px; }
-      img { width:320px; height:320px; }
-    </style></head>
-    <body>
-      <h1>${esc(props.table.name)}</h1>
-      <p>${esc(t('tables.scanToOrder'))}</p>
-      <img src="${dataUrl.value}" />
-      <script>window.onload = () => { window.print(); }<\/script>
-    </body></html>
-  `)
-  win.document.close()
+  const opened = await printTableQrs([props.table], {
+    title: t('tables.printTitle', { name: props.table.name }),
+    caption: t('tables.scanToOrder'),
+  })
+  if (opened) markPrinted()
+  else toast.error(t('tables.printBlocked'))
 }
 </script>
 
