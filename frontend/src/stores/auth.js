@@ -44,13 +44,22 @@ export const useAuthStore = defineStore('auth', () => {
     return roles.value.length > 0 && !roles.value.some((r) => managerial.includes(r))
   })
 
-  // Where a freshly-authenticated user should be sent. Waiters run the bar
+  // The staff displays someone works with: cooks finish dishes, waiters carry
+  // them, and either may make the drinks. Owners and managers see all three.
+  const displays = computed(() => {
+    if (!user.value) return []
+    if (!isKitchenOnly.value) return ['kitchen', 'bar', 'waiter']
+    const cook = !roles.value.includes('waiter') || roles.value.includes('kitchen-staff')
+    return [cook && 'kitchen', 'bar', roles.value.includes('waiter') && 'waiter'].filter(Boolean)
+  })
+
+  // Where a freshly-authenticated user should be sent. Waiters get the waiter
   // display; cooks (and anyone who is both) the kitchen one.
   const homeRoute = computed(() => {
     if (isSuperAdmin.value) return { name: 'admin-overview' }
     if (!isKitchenOnly.value) return { name: 'dashboard-overview' }
     const waiterOnly = roles.value.includes('waiter') && !roles.value.includes('kitchen-staff')
-    return waiterOnly ? { name: 'bar' } : { name: 'kitchen' }
+    return waiterOnly ? { name: 'waiter' } : { name: 'kitchen' }
   })
 
   function setToken(value) {
@@ -152,6 +161,7 @@ export const useAuthStore = defineStore('auth', () => {
     isSuperAdmin,
     isKitchenOnly,
     homeRoute,
+    displays,
     login,
     register,
     fetchMe,

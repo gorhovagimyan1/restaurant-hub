@@ -99,6 +99,12 @@ class OrderController extends Controller
 
         $status = OrderStatus::from($request->validated('status'));
 
+        abort_if(
+            $status === OrderStatus::Served && ! $request->user()->canDeliverOrders(),
+            403,
+            __('Only a waiter or manager can mark an order delivered.'),
+        );
+
         // The service only runs forwards, and a settled or cancelled order is
         // closed for good — reopening one would quietly distort the day's
         // takings, which are summed from completed orders.
@@ -175,6 +181,7 @@ class OrderController extends Controller
         );
 
         $stations = array_map(fn (PrepStation $s) => $s->value, PrepStation::forBoard($board, $status));
+        abort_if($stations === [], 422, __('This action is not available from a board.'));
 
         DB::transaction(function () use ($order, $status, $stations, $itemIds) {
             $this->cascadeToItems($order, $status, $stations, $itemIds);

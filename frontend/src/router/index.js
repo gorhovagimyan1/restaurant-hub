@@ -182,7 +182,20 @@ const router = createRouter({
       ],
     },
     {
-      // Bar display — drinks to make and everything to carry, run by the waiters.
+      // Waiter display — everything ready to carry, and tables that called.
+      path: '/waiter',
+      component: KitchenLayout,
+      meta: { requiresAuth: true },
+      children: [
+        {
+          path: '',
+          name: 'waiter',
+          component: () => import('@/views/dashboard/WaiterBoard.vue'),
+        },
+      ],
+    },
+    {
+      // Bar display — drinks to make.
       path: '/bar',
       component: KitchenLayout,
       meta: { requiresAuth: true },
