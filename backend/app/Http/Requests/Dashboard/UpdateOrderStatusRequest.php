@@ -23,10 +23,10 @@ class UpdateOrderStatusRequest extends FormRequest
     {
         return [
             'status' => ['required', 'string', Rule::in(OrderStatus::values())],
-            // Sent by the Kitchen / Bar boards: the shortcut then only moves
+            // Sent by the Kitchen / Bar / Waiter boards: the shortcut then only moves
             // that board's items (the kitchen's "all ready" must not mark the
             // bar's cocktails ready).
-            'board' => ['nullable', 'string', Rule::in(['kitchen', 'bar'])],
+            'board' => ['nullable', 'string', Rule::in(['kitchen', 'bar', 'waiter'])],
             // With a board: only these items, i.e. what was on screen when the
             // button was tapped. Something that became ready a moment later
             // must not be marked delivered unseen.

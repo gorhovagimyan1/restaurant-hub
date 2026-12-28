@@ -93,11 +93,11 @@ export const ITEM_STATUS = {
   cancelled: { get label() { return tr('orders.itemStatus.cancelled') }, badge: 'bg-red-100 text-red-600' },
 }
 
-// The single action that moves an item forward, with a button colour.
+// The kitchen's action that moves an item forward, with a button colour. It
+// ends at ready: delivering is the waiter's (see WaiterBoard).
 const ITEM_FLOW = {
-  pending: { next: 'preparing', get action() { return tr('orders.itemFlow.start') }, btn: 'bg-stone-800 hover:bg-stone-900' },
+  pending: { next: 'preparing', get action() { return tr('orders.itemFlow.start') }, btn: 'bg-stone-600 hover:bg-stone-500' },
   preparing: { next: 'ready', get action() { return tr('orders.itemFlow.ready') }, btn: 'bg-emerald-500 hover:bg-emerald-600' },
-  ready: { next: 'served', get action() { return tr('orders.itemFlow.deliver') }, btn: 'bg-sky-500 hover:bg-sky-600' },
 }
 
 export function itemStatusMeta(status) {
@@ -115,9 +115,9 @@ export function onBoard(item, board) {
 }
 
 // Whether a board's whole-order action touches an item. Mirrors the server's
-// PrepStation::forBoard: waiters run the bar board and carry everything.
+// PrepStation::forBoard: the waiter board delivers from every station.
 export function boardCovers(item, board, status) {
-  return (board === 'bar' && status === 'served') || onBoard(item, board)
+  return board === 'waiter' ? status === 'served' : onBoard(item, board)
 }
 
 export function nextItemStep(status) {

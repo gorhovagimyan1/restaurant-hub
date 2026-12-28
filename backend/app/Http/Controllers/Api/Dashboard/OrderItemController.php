@@ -28,6 +28,12 @@ class OrderItemController extends Controller
 
         $status = OrderItemStatus::from($request->validated('status'));
 
+        abort_if(
+            $status === OrderItemStatus::Served && ! $request->user()->canDeliverOrders(),
+            403,
+            __('Only a waiter or manager can mark an order delivered.'),
+        );
+
         // Items advance forwards only, and a cancelled line stays cancelled.
         abort_unless(
             $orderItem->status->canTransitionTo($status),

@@ -258,6 +258,54 @@ class DrinksPrepStationTest extends TestCase
         $this->assertSame(OrderItemStatus::Ready, $this->item($order, $this->burger)->status);
     }
 
+    /* ---------------- Kitchen finishes, waiter delivers ---------------- */
+
+    public function test_the_waiter_board_delivers_everything_that_is_ready(): void
+    {
+        $order = $this->order($this->burger, $this->cocktail, $this->cola);
+        $this->boardAction($order, 'ready', 'kitchen')->assertOk();
+
+        $this->boardAction($order, 'served', 'waiter')->assertOk();
+
+        $this->assertSame(OrderItemStatus::Served, $this->item($order, $this->burger)->status);
+        $this->assertSame(OrderItemStatus::Served, $this->item($order, $this->cola)->status);
+        $this->assertSame(OrderItemStatus::Pending, $this->item($order, $this->cocktail)->status);
+
+        // It only delivers: making things is for the kitchen and bar boards.
+        $this->boardAction($order, 'ready', 'waiter')->assertStatus(422);
+    }
+
+    public function test_kitchen_staff_can_finish_a_dish_but_not_deliver_it(): void
+    {
+        $cook = $this->staff(Role::KitchenStaff);
+        $order = $this->order($this->burger);
+        $item = $this->item($order, $this->burger);
+        $as = fn (User $user, string $path, array $data) => $this->actingAs($user, 'sanctum')
+            ->patchJson("/api/dashboard/{$path}/status", $data);
+
+        $as($cook, "order-items/{$item->id}", ['status' => 'preparing'])->assertOk();
+        $as($cook, "orders/{$order->id}", ['status' => 'ready', 'board' => 'kitchen'])->assertOk();
+
+        $as($cook, "order-items/{$item->id}", ['status' => 'served'])->assertForbidden();
+        $as($cook, "orders/{$order->id}", ['status' => 'served'])->assertForbidden();
+        $as($cook, "orders/{$order->id}", ['status' => 'served', 'board' => 'kitchen'])->assertForbidden();
+        $this->assertSame(OrderItemStatus::Ready, $item->fresh()->status);
+
+        $as($this->waiter, "orders/{$order->id}", ['status' => 'served', 'board' => 'waiter'])->assertOk();
+        $this->assertSame(OrderStatus::Served, $order->fresh()->status);
+    }
+
+    public function test_someone_who_cooks_and_waits_tables_can_deliver(): void
+    {
+        $both = $this->staff(Role::KitchenStaff);
+        $both->assignRole(Role::Waiter->value);
+        $order = $this->order($this->cola);
+
+        $this->actingAs($both, 'sanctum')
+            ->patchJson("/api/dashboard/orders/{$order->id}/status", ['status' => 'served', 'board' => 'waiter'])
+            ->assertOk();
+    }
+
     public function test_items_need_a_board(): void
     {
         $order = $this->order($this->cola);

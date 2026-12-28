@@ -8,6 +8,7 @@ import {
   ReceiptText,
   ClipboardList,
   ChefHat,
+  ConciergeBell,
   Martini,
   BookOpen,
   Palette,
@@ -54,6 +55,7 @@ const sections = computed(() =>
         { name: 'dashboard-orders-history', label: t('shell.nav.allOrders'), icon: ClipboardList },
         { name: 'kitchen', label: t('shell.kitchenDisplay'), icon: ChefHat },
         { name: 'bar', label: t('shell.barDisplay'), icon: Martini },
+        { name: 'waiter', label: t('shell.waiterDisplay'), icon: ConciergeBell },
       ],
     },
     {

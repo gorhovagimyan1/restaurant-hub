@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Role;
 use App\Notifications\ResetPasswordNotification;
 use App\Notifications\VerifyEmailNotification;
 use App\Traits\HasUuid;
@@ -106,5 +107,19 @@ class User extends Authenticatable implements MustVerifyEmail
     public function sendEmailVerificationNotification(): void
     {
         $this->notify(new VerifyEmailNotification);
+    }
+
+    /**
+     * Cooks finish a dish at "ready"; carrying it to the table, and saying so,
+     * is for waiters and managers. Someone who is both cook and waiter may.
+     */
+    public function canDeliverOrders(): bool
+    {
+        return $this->hasAnyRole([
+            Role::SuperAdmin->value,
+            Role::RestaurantOwner->value,
+            Role::RestaurantManager->value,
+            Role::Waiter->value,
+        ]);
     }
 }
