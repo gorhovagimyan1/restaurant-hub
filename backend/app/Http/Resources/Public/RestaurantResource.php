@@ -42,7 +42,9 @@ class RestaurantResource extends JsonResource
             'special_hours' => SpecialHourResource::collection(
                 $this->whenLoaded('specialHours'),
             ),
-            'open_status' => $this->openStatus(),
+            // Null until the owner sets weekly hours: orders are accepted then
+            // (see OrderController), so the menu must not say "closed".
+            'open_status' => $this->businessHours()->exists() ? $this->openStatus() : null,
             // The restaurant's own menu design; always complete, so the portal
             // can render straight from it without defaults of its own.
             'menu_theme' => MenuTheme::normalize($this->settings?->menu_theme),

@@ -37,7 +37,16 @@ use App\Http\Controllers\Api\Public\OrderController as PublicOrderController;
 use App\Http\Controllers\Api\Public\ReviewController as PublicReviewController;
 use App\Http\Controllers\Api\Public\TableController as PublicTableController;
 use App\Http\Controllers\Api\Webhooks\StripeWebhookController;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+
+// For the outside uptime monitor: fails when the database does. Railway's own
+// check stays on /up, so a database hiccup can't make it reject a deploy.
+Route::get('health', function () {
+    DB::select('select 1');
+
+    return response()->json(['ok' => true])->header('Cache-Control', 'no-store');
+});
 
 /*
  * Public, guest-accessible customer endpoints (no authentication).

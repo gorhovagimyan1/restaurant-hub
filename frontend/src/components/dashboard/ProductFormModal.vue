@@ -210,8 +210,8 @@ const labelClass = 'mb-1 block text-xs font-medium text-ink-500'
             </span>
             <input v-model="form[toggle.key]" type="checkbox" class="peer sr-only" />
             <span
-              class="relative h-5 w-9 shrink-0 rounded-full bg-ink-300/70 transition peer-focus-visible:ring-[3px] peer-focus-visible:ring-brand-500/25"
-              :class="form[toggle.key] && toggle.trackClass"
+              class="relative h-5 w-9 shrink-0 rounded-full transition peer-focus-visible:ring-[3px] peer-focus-visible:ring-brand-500/25"
+              :class="form[toggle.key] ? toggle.trackClass : 'bg-ink-300/70'"
               aria-hidden="true"
             >
               <span
