@@ -17,6 +17,14 @@ export async function createTable(payload) {
 }
 
 /**
+ * Create several numbered tables at once; returns the new tables.
+ */
+export async function createTables(payload) {
+  const { data } = await http.post('/dashboard/tables/bulk', payload)
+  return data.data
+}
+
+/**
  * Delete a table.
  */
 export async function deleteTable(id) {

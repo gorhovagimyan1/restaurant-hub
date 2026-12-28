@@ -8,9 +8,11 @@ use App\Events\RestaurantActivity;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Concerns\ResolvesRestaurant;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\BulkStoreTablesRequest;
 use App\Http\Requests\Dashboard\StoreTableRequest;
 use App\Http\Resources\Dashboard\TableResource;
 use App\Models\Order;
+use App\Models\Restaurant;
 use App\Models\RestaurantTable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -60,6 +62,41 @@ class TableController extends Controller
             new TableResource($table->load('qrCode')),
             'Table created.',
         );
+    }
+
+    /**
+     * Create several numbered tables, each with its QR code. Numbering carries
+     * on after the highest existing one, so "Table 1–5" plus 3 gives 6, 7, 8.
+     */
+    public function bulkStore(BulkStoreTablesRequest $request): JsonResponse
+    {
+        $restaurant = $this->currentRestaurant($request);
+        $data = $request->validated();
+        $prefix = trim($data['prefix']);
+
+        $tables = DB::transaction(function () use ($restaurant, $data, $prefix) {
+            // One at a time per restaurant: two clicks must not reuse numbers.
+            Restaurant::whereKey($restaurant->id)->lockForUpdate()->first();
+
+            $pattern = '/^'.preg_quote($prefix, '/').'\s+(\d{1,6})$/iu';
+            $last = $restaurant->tables()->pluck('name')
+                ->map(fn (string $name) => preg_match($pattern, trim($name), $m) ? (int) $m[1] : 0)
+                ->max() ?? 0;
+
+            return collect(range($last + 1, $last + (int) $data['count']))
+                ->map(function (int $number) use ($restaurant, $data, $prefix) {
+                    $table = $restaurant->tables()->create([
+                        'name' => "{$prefix} {$number}",
+                        'capacity' => $data['capacity'] ?? 4,
+                        'status' => TableStatus::Available,
+                    ]);
+                    $table->qrCode()->create([]);
+
+                    return $table->load('qrCode');
+                });
+        });
+
+        return ApiResponse::created(TableResource::collection($tables), 'Tables created.');
     }
 
     /**
