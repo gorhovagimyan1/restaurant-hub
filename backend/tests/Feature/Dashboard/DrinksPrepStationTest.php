@@ -306,6 +306,18 @@ class DrinksPrepStationTest extends TestCase
             ->assertOk();
     }
 
+    public function test_waiters_take_payment_but_kitchen_staff_cannot(): void
+    {
+        $order = $this->order($this->cola);
+        $url = "/api/dashboard/tables/{$order->restaurant_table_id}/settle";
+
+        $this->actingAs($this->staff(Role::KitchenStaff), 'sanctum')->postJson($url)->assertForbidden();
+        $this->assertNotSame(OrderStatus::Completed, $order->fresh()->status);
+
+        $this->actingAs($this->waiter, 'sanctum')->postJson($url)->assertOk();
+        $this->assertSame(OrderStatus::Completed, $order->fresh()->status);
+    }
+
     public function test_items_need_a_board(): void
     {
         $order = $this->order($this->cola);

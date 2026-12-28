@@ -111,7 +111,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * Cooks finish a dish at "ready"; carrying it to the table, and saying so,
-     * is for waiters and managers. Someone who is both cook and waiter may.
+     * is for waiters and managers, as is taking payment. Someone who is both cook and waiter may.
      */
     public function canDeliverOrders(): bool
     {

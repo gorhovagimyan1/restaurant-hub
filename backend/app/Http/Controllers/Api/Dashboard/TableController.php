@@ -149,6 +149,8 @@ class TableController extends Controller
         $restaurant = $this->currentRestaurant($request);
         $this->guardTenant($restaurant, $table);
 
+        abort_unless($request->user()->canDeliverOrders(), 403, __('Only a waiter or manager can take payment.'));
+
         DB::transaction(function () use ($table) {
             $table->orders()
                 ->whereNotIn('status', [OrderStatus::Completed->value, OrderStatus::Cancelled->value])
