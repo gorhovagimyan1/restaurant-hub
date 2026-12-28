@@ -41,9 +41,19 @@ class DatabaseDumper
         fwrite($out, "-- OrderRest database backup\n-- Database: {$database}\n-- Created: ".now()->toIso8601String()."\n\n");
         fwrite($out, "SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS = 0;\nSET UNIQUE_CHECKS = 0;\nSET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';\n\n");
 
+        // TIMESTAMP values are read in the session's time zone: write them in
+        // UTC and say so, or a restore on a server elsewhere shifts them.
+        $timeZone = $this->db->scalar('SELECT @@session.time_zone');
+        $this->db->statement("SET time_zone = '+00:00'");
+        fwrite($out, "SET time_zone = '+00:00';\n\n");
+
         $rows = 0;
-        foreach ($tables as $table) {
-            $rows += $this->dumpTable($out, $database, $table);
+        try {
+            foreach ($tables as $table) {
+                $rows += $this->dumpTable($out, $database, $table);
+            }
+        } finally {
+            $this->db->statement('SET time_zone = ?', [$timeZone]);
         }
 
         fwrite($out, "SET UNIQUE_CHECKS = 1;\nSET FOREIGN_KEY_CHECKS = 1;\n-- End of backup\n");
