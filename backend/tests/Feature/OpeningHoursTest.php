@@ -159,6 +159,13 @@ class OpeningHoursTest extends TestCase
             ->assertJsonPath('data.restaurant.open_status.timezone', 'Asia/Yerevan');
     }
 
+    public function test_a_restaurant_without_hours_is_not_shown_as_closed(): void
+    {
+        $this->getJson("/api/public/restaurants/{$this->restaurant->slug}/menu")
+            ->assertOk()
+            ->assertJsonPath('data.restaurant.open_status', null);
+    }
+
     public function test_status_endpoint_returns_open_state(): void
     {
         $this->weekday(3, '09:00', '17:00');

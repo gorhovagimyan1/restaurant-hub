@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { ref, computed, onMounted } from 'vue'
 import { RouterView, RouterLink, useRouter, useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import { ChefHat, Martini } from 'lucide-vue-next'
+import { ChefHat, LogOut, Martini } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import http from '@/services/http'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.vue'
@@ -49,7 +49,8 @@ async function logout() {
 
 <template>
   <div class="flex min-h-screen flex-col bg-stone-900 text-stone-100">
-    <header class="flex items-center justify-between border-b border-stone-700 px-5 py-3">
+    <!-- On phones the kitchen/bar switch gets its own full-width row. -->
+    <header class="flex flex-wrap items-center gap-3 border-b border-stone-700 px-4 py-3 text-sm sm:px-5">
       <!--
         The brand mark is the way out of the board. It targets the signed-in
         role's own home, so a manager who opened the display lands back on the
@@ -57,42 +58,42 @@ async function logout() {
       -->
       <RouterLink
         :to="auth.homeRoute"
-        class="-mx-2 flex items-center gap-3 rounded-lg px-2 py-1 transition hover:bg-stone-800"
+        class="-mx-2 mr-auto flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-1 transition hover:bg-stone-800"
         :title="t('shell.goHome')"
       >
-        <component :is="current.icon" :size="22" class="text-brand-400" />
-        <span>
-          <span class="block text-sm font-bold leading-tight">{{ t(current.label) }}</span>
-          <span class="block text-xs text-stone-400">{{ restaurantName || '—' }}</span>
+        <component :is="current.icon" :size="22" class="shrink-0 text-brand-400" />
+        <span class="min-w-0">
+          <span class="block truncate text-sm font-bold leading-tight">{{ t(current.label) }}</span>
+          <span class="block truncate text-xs text-stone-400">{{ restaurantName || '—' }}</span>
         </span>
       </RouterLink>
-      <div class="flex items-center gap-3 text-sm">
-        <nav class="flex rounded-full bg-stone-800 p-0.5" :aria-label="t('shell.displays')">
-          <RouterLink
-            v-for="d in DISPLAYS"
-            :key="d.name"
-            :to="{ name: d.name }"
-            class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition"
-            :class="current.name === d.name ? 'bg-stone-100 text-stone-900' : 'text-stone-400 hover:text-stone-100'"
-          >
-            <component :is="d.icon" :size="14" />
-            <span class="hidden sm:inline">{{ t(d.label) }}</span>
-          </RouterLink>
-        </nav>
-        <LanguageSwitcher tone="dark" />
+      <nav class="order-last flex w-full rounded-full bg-stone-800 p-0.5 sm:order-none sm:w-auto" :aria-label="t('shell.displays')">
         <RouterLink
-          :to="{ name: 'profile' }"
-          class="hidden text-stone-400 hover:text-brand-400 sm:inline"
+          v-for="d in DISPLAYS"
+          :key="d.name"
+          :to="{ name: d.name }"
+          class="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold transition sm:flex-none sm:py-1.5"
+          :class="current.name === d.name ? 'bg-stone-100 text-stone-900' : 'text-stone-400 hover:text-stone-100'"
         >
-          {{ user?.full_name }}
+          <component :is="d.icon" :size="14" />
+          <span>{{ t(d.label) }}</span>
         </RouterLink>
-        <button
-          class="rounded-lg border border-stone-600 px-3 py-1.5 font-medium text-stone-300 hover:bg-stone-800"
-          @click="logout"
-        >
-          {{ t('shell.signOut') }}
-        </button>
-      </div>
+      </nav>
+      <LanguageSwitcher tone="dark" />
+      <RouterLink
+        :to="{ name: 'profile' }"
+        class="hidden text-stone-400 hover:text-brand-400 sm:inline"
+      >
+        {{ user?.full_name }}
+      </RouterLink>
+      <button
+        class="flex shrink-0 items-center rounded-lg border border-stone-600 px-2.5 py-1.5 font-medium text-stone-300 hover:bg-stone-800 sm:px-3"
+        :aria-label="t('shell.signOut')"
+        @click="logout"
+      >
+        <LogOut :size="18" class="sm:hidden" />
+        <span class="hidden sm:inline">{{ t('shell.signOut') }}</span>
+      </button>
     </header>
 
     <main class="flex-1 overflow-y-auto p-5">

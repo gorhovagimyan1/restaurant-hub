@@ -256,7 +256,8 @@ function trackFromConfirmation() {
           >
             <Eye :size="13" /> {{ t('customer.preview') }}
           </span>
-          <LanguageSwitcher :tone="switcherTone" class="hidden sm:inline-flex" />
+          <!-- Wrapped: the switcher sets its own display, which would beat `hidden`. -->
+          <div class="hidden sm:block"><LanguageSwitcher :tone="switcherTone" /></div>
         </div>
       </div>
     </header>
